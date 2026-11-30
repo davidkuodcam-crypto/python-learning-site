@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python 零基礎入門講義｜PY NOTES（Ch01–Ch05 完整版）</title>
-  <meta name="description" content="Python 零基礎入門互動式數位講義，完整保留第1章至第4章內容與互動工具，並擴充第5章（串列與元組）與超過110題認證隨堂練習題庫。" />
+  <title>Python 零基礎入門講義｜PY NOTES（Ch01–Ch06 完整版）</title>
+  <meta name="description" content="Python 零基礎入門互動式數位講義，完整保留第1章至第5章內容與互動工具，新增第6章（字典）及31道原題與延伸練習。" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,7 +84,7 @@
       <div class="p-6 bg-[#153d32] text-white">
         <div class="flex items-center justify-between">
           <span class="bg-amber-400 text-slate-950 font-extrabold text-xs px-2.5 py-1 rounded-md tracking-widest">PY NOTES</span>
-          <span class="text-xs text-emerald-200 font-mono">Ch01 – Ch05</span>
+          <span class="text-xs text-emerald-200 font-mono">Ch01 – Ch06</span>
         </div>
         <h1 class="text-xl font-bold mt-3 tracking-tight">Python 零基礎入門講義</h1>
         <p class="text-xs text-emerald-200/90 mt-1">完整章節講義 × 互動工具 × 認證題庫</p>
@@ -120,7 +120,7 @@
           <a href="#sec4-lab" class="block py-1 px-2 rounded hover:bg-slate-100 text-emerald-700 font-medium">⚡ range() 迴圈步進器</a>
         </div>
 
-        <div class="text-xs font-bold text-amber-600 uppercase tracking-wider px-3 pt-4 pb-1">新增第五章（Ch05）</div>
+        <div class="text-xs font-bold text-amber-600 uppercase tracking-wider px-3 pt-4 pb-1">第五章（Ch05）</div>
         <a href="#ch05" class="block px-3 py-2.5 rounded-xl text-slate-900 font-bold bg-amber-50 border border-amber-200 hover:bg-amber-100/70 transition">CH 05｜串列 (List) 與元組 (Tuple)</a>
         <div class="pl-4 space-y-1 text-xs text-slate-600 border-l-2 border-emerald-200 ml-3 my-1">
           <a href="#sec5-1" class="block py-1 px-2 rounded hover:bg-slate-100">5.1 串列的宣告與索引存取</a>
@@ -131,6 +131,21 @@
           <a href="#sec5-6" class="block py-1 px-2 rounded hover:bg-slate-100">5.6 串列常用方法總表</a>
           <a href="#sec5-7" class="block py-1 px-2 rounded hover:bg-slate-100">5.7 元組 (Tuple) 與型別轉換</a>
           <a href="#sec5-lab" class="block py-1 px-2 rounded text-emerald-700 font-semibold hover:bg-emerald-50">⚡ 第五章串列互動實驗室</a>
+        </div>
+
+        <div class="text-xs font-bold text-amber-600 uppercase tracking-wider px-3 pt-4 pb-1">新增第六章（Ch06）</div>
+        <a href="#ch06" class="block px-3 py-2.5 rounded-xl text-slate-900 font-bold bg-amber-50 border border-amber-200 hover:bg-amber-100/70 transition">CH 06｜字典 (Dictionary)</a>
+        <div class="pl-4 space-y-1 text-xs text-slate-600 border-l-2 border-emerald-200 ml-3 my-1">
+          <a href="#sec6-1" class="block py-1 px-2 rounded hover:bg-slate-100">6.1 建立字典與鍵值查詢</a>
+          <a href="#sec6-2" class="block py-1 px-2 rounded hover:bg-slate-100">6.2 字典的基礎操作</a>
+          <a href="#sec6-3" class="block py-1 px-2 rounded hover:bg-slate-100">6.3 字典常用函數</a>
+          <a href="#sec6-4" class="block py-1 px-2 rounded hover:bg-slate-100">6.4 字典常用運算子</a>
+          <a href="#sec6-5" class="block py-1 px-2 rounded hover:bg-slate-100">6.5 clear / copy / get / pop</a>
+          <a href="#sec6-6" class="block py-1 px-2 rounded hover:bg-slate-100">6.6 update / items / keys / values</a>
+          <a href="#sec6-7" class="block py-1 px-2 rounded hover:bg-slate-100">6.7 走訪、計數與關鍵字參數</a>
+          <a href="#sec6-lab" class="block py-1 px-2 rounded text-emerald-700 font-semibold hover:bg-emerald-50">⚡ 第六章字典互動實驗室</a>
+          <a href="#sec6-python" class="block py-1 px-2 rounded text-emerald-700 font-semibold hover:bg-emerald-50">⚡ Python 程式實驗室</a>
+          <a href="#quiz-section" onclick="filterQuiz('ch6')" class="block py-1 px-2 rounded text-emerald-700 font-semibold hover:bg-emerald-50">📝 第六章隨堂測驗</a>
         </div>
 
         <div class="text-xs font-bold text-slate-400 uppercase tracking-wider px-3 pt-4 pb-1">認證題庫演練</div>
@@ -153,13 +168,13 @@
         <div class="relative z-10">
           <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-medium text-emerald-100 mb-4">
             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-            完整保留 Ch01–Ch04 全部教學與工具 ＋ 新增 Ch05 串列與元組
+            完整保留 Ch01–Ch05 全部教學與工具 ＋ 新增 Ch06 字典
           </div>
           <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
             Python 零基礎入門數位講義
           </h2>
           <p class="mt-3 text-emerald-100/90 text-sm sm:text-base max-w-2xl leading-relaxed">
-            從零認識運算思維與 Python 程式設計。完整收錄第 1～4 章詳細語法教學、互動實驗工具與歷屆認證題庫，並全新加入<strong>第 5 章「串列（List）與元組（Tuple）」</strong>完整章節與認證考題解析。
+            從零認識運算思維與 Python 程式設計。完整保留第 1～5 章詳細語法教學、互動實驗工具及原有題庫，並全新加入<strong>第 6 章「字典（Dictionary）」</strong>、原始 PDF 題庫與教材延伸練習。
           </p>
           <div class="mt-6 flex flex-wrap gap-3">
             <a href="#ch01" class="px-5 py-2.5 bg-white text-[#153d32] hover:bg-emerald-50 font-bold text-sm rounded-xl shadow-xs transition">
@@ -167,6 +182,9 @@
             </a>
             <a href="#ch05" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm rounded-xl shadow-xs transition">
               跳至第五章：串列與元組 →
+            </a>
+            <a href="#ch06" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm rounded-xl shadow-xs transition">
+              跳至第六章：字典 →
             </a>
             <a href="#quiz-section" class="px-5 py-2.5 bg-white/15 hover:bg-white/25 text-white font-semibold text-sm rounded-xl border border-white/20 transition">
               隨堂認證測驗
@@ -1014,19 +1032,259 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
         </div>
       </div>
 
+      <!-- CHAPTER 06：字典（沿用原講義樣式） -->
+      <div id="ch06" class="pt-2 scroll-mt-6">
+        <div class="bg-[#153d32] text-white rounded-3xl p-6 sm:p-8 shadow-md mb-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="px-3 py-1 bg-amber-400 text-slate-950 font-mono font-extrabold text-xs rounded-lg tracking-wider">CHAPTER 06 • 基礎慢速精講版</span>
+            <span class="text-xs text-emerald-200 font-mono">Python 零基礎入門班 • 第六章</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">字典（Dictionary）</h2>
+          <p class="text-emerald-100/90 text-sm mt-2 leading-relaxed">第五章用編號找串列元素；第六章改用有意義的「鍵」找資料。學會建立、查詢、新增、修改、刪除與走訪字典，並練習認證考題。</p>
+        </div>
+        <div class="space-y-8">
+          <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200">
+            <h3 class="text-xl font-bold text-[#153d32] mb-4">學習目標：從鍵值配對到實務操作</h3>
+            <p class="text-sm text-slate-700 mb-4">教材依《運算思維與 Python 程式設計》6-4（印刷頁125–129）整理，另加入5道 PDF 原題及26道教材延伸題。</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-left text-xs sm:text-sm border-collapse"><thead><tr class="bg-[#153d32] text-white"><th class="p-3">型別</th><th class="p-3">存取方式</th><th class="p-3">可變性</th></tr></thead><tbody class="divide-y divide-slate-200"><tr><td class="p-3 font-mono font-bold">list（串列）</td><td class="p-3">位置索引</td><td class="p-3">可變</td></tr><tr><td class="p-3 font-mono font-bold">tuple（元組）</td><td class="p-3">位置索引</td><td class="p-3">不可變</td></tr><tr><td class="p-3 font-mono font-bold">dict（字典）</td><td class="p-3">鍵</td><td class="p-3">可變</td></tr><tr><td class="p-3 font-mono font-bold">set（集合）</td><td class="p-3">成員查找</td><td class="p-3">可變</td></tr></tbody></table></div>
+          </section>
+          <section id="sec6-1" class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200 scroll-mt-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <h3 class="text-xl font-bold text-[#153d32] flex items-center gap-2"><span class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center font-mono text-sm font-bold">6.1</span>建立字典</h3><span class="text-xs text-slate-400 font-mono shrink-0 ml-2">6-4-1</span>
+            </div>
+            <div class="space-y-5 text-sm text-slate-700 leading-relaxed">
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="font-bold text-emerald-950 mb-1">💡 老師白話說</div><p>想像通訊錄：用姓名找電話，不必先知道它是第幾筆。每一組資料有一個鍵（Key）和一個值（Value）。例如 name 是鍵，Andy 是值。</p></div>
+              <p>字典用鍵（key）對應值（value），以冒號分隔鍵和值、逗號分隔各項。鍵必須可雜湊（常用整數、字串及元素皆可雜湊的 tuple）；值可以是任意物件，包括 list 或另一個字典。可用大括號、dict() 或先建立空字典再指定鍵值。</p>
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5"><div class="text-xs font-bold text-slate-600 mb-3">🔑 鍵值配對示意：d = {'name': 'Andy', 'age': 18, 'city': '台北'}</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center font-mono"><div class="bg-white border-2 border-emerald-600 rounded-xl p-3"><div class="text-xs text-slate-500">Key（鍵）</div><div class="font-bold text-emerald-800">name</div><div class="text-slate-400">↓</div><div class="text-xs text-slate-500">Value（值）</div><div class="font-bold text-lg text-slate-900">&#x27;Andy&#x27;</div></div><div class="bg-white border-2 border-emerald-600 rounded-xl p-3"><div class="text-xs text-slate-500">Key（鍵）</div><div class="font-bold text-emerald-800">age</div><div class="text-slate-400">↓</div><div class="text-xs text-slate-500">Value（值）</div><div class="font-bold text-lg text-slate-900">18</div></div><div class="bg-white border-2 border-emerald-600 rounded-xl p-3"><div class="text-xs text-slate-500">Key（鍵）</div><div class="font-bold text-emerald-800">city</div><div class="text-slate-400">↓</div><div class="text-xs text-slate-500">Value（值）</div><div class="font-bold text-lg text-slate-900">&#x27;台北&#x27;</div></div></div><p class="text-xs text-slate-500 mt-3">👉 用 d['name'] 取得 Andy，不用索引編號。</p></div>
+              <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-emerald-800">📘 範例 1：建立字典與鍵值查詢</div>
+                <div class="code-block p-3.5 pt-9 text-xs leading-relaxed relative group">
+                  <button onclick="copyCode(this)" class="absolute top-2 right-2 px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[10px]">複製</button>
+<pre><code>d <span class="op">=</span> <span class="op">{</span><span class="str">&#x27;name&#x27;</span><span class="op">:</span> <span class="str">&#x27;Andy&#x27;</span><span class="op">,</span> <span class="str">&#x27;age&#x27;</span><span class="op">:</span> <span class="num">18</span><span class="op">,</span> <span class="str">&#x27;city&#x27;</span><span class="op">:</span> <span class="str">&#x27;台北&#x27;</span><span class="op">}</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">[</span><span class="str">&#x27;name&#x27;</span><span class="op">]</span><span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">[</span><span class="str">&#x27;age&#x27;</span><span class="op">]</span><span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">[</span><span class="str">&#x27;city&#x27;</span><span class="op">]</span><span class="op">)</span>
+a <span class="op">=</span> <span class="fn">dict</span><span class="op">(</span>name<span class="op">=</span><span class="str">&#x27;Andy&#x27;</span><span class="op">,</span> age<span class="op">=</span><span class="num">18</span><span class="op">)</span>
+b <span class="op">=</span> <span class="op">{</span><span class="op">}</span>
+b<span class="op">[</span><span class="str">&#x27;name&#x27;</span><span class="op">]</span> <span class="op">=</span> <span class="str">&#x27;Andy&#x27;</span>
+<span class="fn">print</span><span class="op">(</span>a<span class="op">,</span> b<span class="op">)</span></code></pre></div>
+                <button onclick="ch6LoadExample(0)" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold">載入程式實驗室 →</button>
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3"><summary class="text-xs font-bold cursor-pointer text-emerald-800">查看預期輸出</summary><pre class="text-xs font-mono text-slate-700 overflow-x-auto whitespace-pre-wrap mt-2">Andy
+18
+台北
+{&#x27;name&#x27;: &#x27;Andy&#x27;, &#x27;age&#x27;: 18} {&#x27;name&#x27;: &#x27;Andy&#x27;}</pre></details>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs"><strong>⚠️ 考題重點：</strong>字典以鍵查找，不以位置索引；d[0:2] 不是序列切片。Python 3.7 起保證保留插入順序，但這不代表它是序列。</div>
+            </div>
+          </section>
+          <section id="sec6-2" class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200 scroll-mt-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <h3 class="text-xl font-bold text-[#153d32] flex items-center gap-2"><span class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center font-mono text-sm font-bold">6.2</span>字典的基礎操作</h3><span class="text-xs text-slate-400 font-mono shrink-0 ml-2">6-4-2</span>
+            </div>
+            <div class="space-y-5 text-sm text-slate-700 leading-relaxed">
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="font-bold text-emerald-950 mb-1">💡 老師白話說</div><p>以鍵指定新值，就像更新通訊錄。若鍵原本不存在，就新增一筆；若已存在，就覆蓋該鍵的舊值。刪除則使用 del。</p></div>
+              <p>同一個鍵只能存在一次，重複指定時後值覆蓋前值。用 d[key] = value 新增或修改；del d[key] 移除指定鍵；del d 則移除變數名稱。</p>
+              <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-emerald-800">📘 範例 2：字典的基礎操作</div>
+                <div class="code-block p-3.5 pt-9 text-xs leading-relaxed relative group">
+                  <button onclick="copyCode(this)" class="absolute top-2 right-2 px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[10px]">複製</button>
+<pre><code>d <span class="op">=</span> <span class="op">{</span><span class="str">&#x27;name&#x27;</span><span class="op">:</span> <span class="str">&#x27;Andy&#x27;</span><span class="op">,</span> <span class="str">&#x27;age&#x27;</span><span class="op">:</span> <span class="num">18</span><span class="op">,</span> <span class="str">&#x27;city&#x27;</span><span class="op">:</span> <span class="str">&#x27;台北&#x27;</span><span class="op">,</span> <span class="str">&#x27;city&#x27;</span><span class="op">:</span> <span class="str">&#x27;高雄&#x27;</span><span class="op">}</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">[</span><span class="str">&#x27;city&#x27;</span><span class="op">]</span><span class="op">)</span>
+d<span class="op">[</span><span class="str">&#x27;name&#x27;</span><span class="op">]</span> <span class="op">=</span> <span class="str">&#x27;Tom&#x27;</span>
+d<span class="op">[</span><span class="str">&#x27;hobby&#x27;</span><span class="op">]</span> <span class="op">=</span> <span class="str">&#x27;籃球&#x27;</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">)</span>
+<span class="kw">del</span> d<span class="op">[</span><span class="str">&#x27;hobby&#x27;</span><span class="op">]</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">)</span></code></pre></div>
+                <button onclick="ch6LoadExample(1)" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold">載入程式實驗室 →</button>
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3"><summary class="text-xs font-bold cursor-pointer text-emerald-800">查看預期輸出</summary><pre class="text-xs font-mono text-slate-700 overflow-x-auto whitespace-pre-wrap mt-2">高雄
+{&#x27;name&#x27;: &#x27;Tom&#x27;, &#x27;age&#x27;: 18, &#x27;city&#x27;: &#x27;高雄&#x27;, &#x27;hobby&#x27;: &#x27;籃球&#x27;}
+{&#x27;name&#x27;: &#x27;Tom&#x27;, &#x27;age&#x27;: 18, &#x27;city&#x27;: &#x27;高雄&#x27;}</pre></details>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs"><strong>⚠️ 考題重點：</strong>查詢或刪除不存在的鍵會造成 KeyError；可先用 in 檢查。</div>
+            </div>
+          </section>
+          <section id="sec6-3" class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200 scroll-mt-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <h3 class="text-xl font-bold text-[#153d32] flex items-center gap-2"><span class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center font-mono text-sm font-bold">6.3</span>適用字典的常用函數</h3><span class="text-xs text-slate-400 font-mono shrink-0 ml-2">6-4-3</span>
+            </div>
+            <div class="space-y-5 text-sm text-slate-700 leading-relaxed">
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="font-bold text-emerald-950 mb-1">💡 老師白話說</div><p>len() 數的是幾組鍵值配對，不是文字長度。要算成績總分，先用 values() 取得分數再加總。</p></div>
+              <p>len(d) 回傳鍵值配對的數量。重複鍵只算一項；max、min、sum 可應用於符合條件的數值集合，例如 d.values()。</p>
+              <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-emerald-800">📘 範例 3：字典常用函數</div>
+                <div class="code-block p-3.5 pt-9 text-xs leading-relaxed relative group">
+                  <button onclick="copyCode(this)" class="absolute top-2 right-2 px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[10px]">複製</button>
+<pre><code>d <span class="op">=</span> <span class="op">{</span><span class="str">&#x27;name&#x27;</span><span class="op">:</span> <span class="str">&#x27;Andy&#x27;</span><span class="op">,</span> <span class="str">&#x27;age&#x27;</span><span class="op">:</span> <span class="num">18</span><span class="op">,</span> <span class="str">&#x27;city&#x27;</span><span class="op">:</span> <span class="str">&#x27;台北&#x27;</span><span class="op">,</span> <span class="str">&#x27;city&#x27;</span><span class="op">:</span> <span class="str">&#x27;高雄&#x27;</span><span class="op">}</span>
+<span class="fn">print</span><span class="op">(</span><span class="fn">len</span><span class="op">(</span>d<span class="op">)</span><span class="op">)</span>
+scores <span class="op">=</span> <span class="op">{</span><span class="str">&#x27;Amy&#x27;</span><span class="op">:</span> <span class="num">90</span><span class="op">,</span> <span class="str">&#x27;Bob&#x27;</span><span class="op">:</span> <span class="num">80</span><span class="op">}</span>
+<span class="fn">print</span><span class="op">(</span><span class="fn">sum</span><span class="op">(</span>scores<span class="op">.</span><span class="fn">values</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></code></pre></div>
+                <button onclick="ch6LoadExample(2)" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold">載入程式實驗室 →</button>
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3"><summary class="text-xs font-bold cursor-pointer text-emerald-800">查看預期輸出</summary><pre class="text-xs font-mono text-slate-700 overflow-x-auto whitespace-pre-wrap mt-2">3
+170</pre></details>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs"><strong>⚠️ 考題重點：</strong>len(d) 不是計算所有鍵或值的字元數。</div>
+            </div>
+          </section>
+          <section id="sec6-4" class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200 scroll-mt-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <h3 class="text-xl font-bold text-[#153d32] flex items-center gap-2"><span class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center font-mono text-sm font-bold">6.4</span>適用字典的常用運算子</h3><span class="text-xs text-slate-400 font-mono shrink-0 ml-2">6-4-4</span>
+            </div>
+            <div class="space-y-5 text-sm text-slate-700 leading-relaxed">
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="font-bold text-emerald-950 mb-1">💡 老師白話說</div><p>in 就像詢問通訊錄「有沒有這個名字」；它預設只找鍵，而不是值。== 比較兩個字典的鍵值內容。</p></div>
+              <p>in 與 not in 預設檢查鍵。==、!= 比對鍵值內容，不受插入順序影響。字典不支援序列的 +、* 或大小比較。Python 3.9 起另有 | 合併運算子。</p>
+              <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-emerald-800">📘 範例 4：字典常用運算子</div>
+                <div class="code-block p-3.5 pt-9 text-xs leading-relaxed relative group">
+                  <button onclick="copyCode(this)" class="absolute top-2 right-2 px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[10px]">複製</button>
+<pre><code>d <span class="op">=</span> <span class="op">{</span><span class="str">&#x27;name&#x27;</span><span class="op">:</span> <span class="str">&#x27;Andy&#x27;</span><span class="op">,</span> <span class="str">&#x27;age&#x27;</span><span class="op">:</span> <span class="num">18</span><span class="op">}</span>
+<span class="fn">print</span><span class="op">(</span><span class="str">&#x27;name&#x27;</span> <span class="kw">in</span> d<span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span><span class="str">&#x27;Andy&#x27;</span> <span class="kw">in</span> d<span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span><span class="str">&#x27;city&#x27;</span> <span class="kw">not</span> <span class="kw">in</span> d<span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d <span class="op">==</span> <span class="op">{</span><span class="str">&#x27;age&#x27;</span><span class="op">:</span> <span class="num">18</span><span class="op">,</span> <span class="str">&#x27;name&#x27;</span><span class="op">:</span> <span class="str">&#x27;Andy&#x27;</span><span class="op">}</span><span class="op">)</span></code></pre></div>
+                <button onclick="ch6LoadExample(3)" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold">載入程式實驗室 →</button>
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3"><summary class="text-xs font-bold cursor-pointer text-emerald-800">查看預期輸出</summary><pre class="text-xs font-mono text-slate-700 overflow-x-auto whitespace-pre-wrap mt-2">True
+False
+True
+True</pre></details>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs"><strong>⚠️ 考題重點：</strong>若想檢查某個值，使用 value in d.values()。</div>
+            </div>
+          </section>
+          <section id="sec6-5" class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200 scroll-mt-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <h3 class="text-xl font-bold text-[#153d32] flex items-center gap-2"><span class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center font-mono text-sm font-bold">6.5</span>常用方法：clear、copy、get、pop</h3><span class="text-xs text-slate-400 font-mono shrink-0 ml-2">6-4-5</span>
+            </div>
+            <div class="space-y-5 text-sm text-slate-700 leading-relaxed">
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="font-bold text-emerald-950 mb-1">💡 老師白話說</div><p>get() 可以避免因查不到鍵而出錯；copy() 複製外層字典；pop() 取出並刪除；clear() 全部清空。</p></div>
+              <p>clear() 清空字典；copy() 建立淺層副本；get(key, default) 查找，找不到時回傳預設值（未指定為 None）；pop(key) 移除並回傳對應值。</p>
+<div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-left text-xs border-collapse"><thead><tr class="bg-[#153d32] text-white"><th class="p-3">方法</th><th class="p-3">用途</th><th class="p-3">回傳值</th></tr></thead><tbody class="divide-y divide-slate-200"><tr><td class="p-3 font-mono font-bold text-emerald-800">clear()</td><td class="p-3">清空所有項目</td><td class="p-3 font-mono">None</td></tr><tr><td class="p-3 font-mono font-bold text-emerald-800">copy()</td><td class="p-3">建立淺層副本</td><td class="p-3 font-mono">新字典</td></tr><tr><td class="p-3 font-mono font-bold text-emerald-800">get(key, default)</td><td class="p-3">安全查找</td><td class="p-3 font-mono">找到的值或預設值</td></tr><tr><td class="p-3 font-mono font-bold text-emerald-800">pop(key)</td><td class="p-3">移除指定項目</td><td class="p-3 font-mono">被移除的值</td></tr></tbody></table></div>
+              <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-emerald-800">📘 範例 5：clear / copy / get / pop</div>
+                <div class="code-block p-3.5 pt-9 text-xs leading-relaxed relative group">
+                  <button onclick="copyCode(this)" class="absolute top-2 right-2 px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[10px]">複製</button>
+<pre><code>d <span class="op">=</span> <span class="op">{</span><span class="str">&#x27;name&#x27;</span><span class="op">:</span> <span class="str">&#x27;Andy&#x27;</span><span class="op">,</span> <span class="str">&#x27;age&#x27;</span><span class="op">:</span> <span class="num">18</span><span class="op">,</span> <span class="str">&#x27;city&#x27;</span><span class="op">:</span> <span class="str">&#x27;台北&#x27;</span><span class="op">}</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">.</span><span class="fn">get</span><span class="op">(</span><span class="str">&#x27;age&#x27;</span><span class="op">)</span><span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">.</span><span class="fn">get</span><span class="op">(</span><span class="str">&#x27;email&#x27;</span><span class="op">,</span> <span class="str">&#x27;未填&#x27;</span><span class="op">)</span><span class="op">)</span>
+e <span class="op">=</span> d<span class="op">.</span><span class="fn">copy</span><span class="op">(</span><span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>e<span class="op">.</span><span class="fn">pop</span><span class="op">(</span><span class="str">&#x27;city&#x27;</span><span class="op">)</span><span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>e<span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">)</span>
+e<span class="op">.</span><span class="fn">clear</span><span class="op">(</span><span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>e<span class="op">)</span></code></pre></div>
+                <button onclick="ch6LoadExample(4)" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold">載入程式實驗室 →</button>
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3"><summary class="text-xs font-bold cursor-pointer text-emerald-800">查看預期輸出</summary><pre class="text-xs font-mono text-slate-700 overflow-x-auto whitespace-pre-wrap mt-2">18
+未填
+台北
+{&#x27;name&#x27;: &#x27;Andy&#x27;, &#x27;age&#x27;: 18}
+{&#x27;name&#x27;: &#x27;Andy&#x27;, &#x27;age&#x27;: 18, &#x27;city&#x27;: &#x27;台北&#x27;}
+{}</pre></details>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs"><strong>⚠️ 考題重點：</strong>copy() 是淺層複製；巢狀可變物件仍可能共享。</div>
+            </div>
+          </section>
+          <section id="sec6-6" class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200 scroll-mt-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <h3 class="text-xl font-bold text-[#153d32] flex items-center gap-2"><span class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center font-mono text-sm font-bold">6.6</span>常用方法：update、items、keys、values</h3><span class="text-xs text-slate-400 font-mono shrink-0 ml-2">6-4-5</span>
+            </div>
+            <div class="space-y-5 text-sm text-slate-700 leading-relaxed">
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="font-bold text-emerald-950 mb-1">💡 老師白話說</div><p>update() 像合併兩張通訊錄；keys()、values()、items() 則分別讓你看到所有鍵、所有值和一組組配對。</p></div>
+              <p>update(other) 將另一字典的項目合併進原字典；相同鍵以後者為準。items()、keys()、values() 分別產生鍵值對、鍵、值的動態檢視物件，型別各為 dict_items、dict_keys、dict_values。</p>
+<div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-left text-xs border-collapse"><thead><tr class="bg-[#153d32] text-white"><th class="p-3">方法</th><th class="p-3">用途</th><th class="p-3">回傳值</th></tr></thead><tbody class="divide-y divide-slate-200"><tr><td class="p-3 font-mono font-bold text-emerald-800">update(other)</td><td class="p-3">合併字典，重複鍵覆蓋</td><td class="p-3 font-mono">None</td></tr><tr><td class="p-3 font-mono font-bold text-emerald-800">items()</td><td class="p-3">取得鍵值配對</td><td class="p-3 font-mono">dict_items</td></tr><tr><td class="p-3 font-mono font-bold text-emerald-800">keys()</td><td class="p-3">取得所有鍵</td><td class="p-3 font-mono">dict_keys</td></tr><tr><td class="p-3 font-mono font-bold text-emerald-800">values()</td><td class="p-3">取得所有值</td><td class="p-3 font-mono">dict_values</td></tr></tbody></table></div>
+              <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-emerald-800">📘 範例 6：update / items / keys / values</div>
+                <div class="code-block p-3.5 pt-9 text-xs leading-relaxed relative group">
+                  <button onclick="copyCode(this)" class="absolute top-2 right-2 px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[10px]">複製</button>
+<pre><code>d <span class="op">=</span> <span class="op">{</span><span class="str">&#x27;name&#x27;</span><span class="op">:</span> <span class="str">&#x27;Joan&#x27;</span><span class="op">,</span> <span class="str">&#x27;height&#x27;</span><span class="op">:</span> <span class="str">&#x27;180cm&#x27;</span><span class="op">}</span>
+e <span class="op">=</span> <span class="op">{</span><span class="str">&#x27;hobby&#x27;</span><span class="op">:</span> <span class="str">&#x27;dancing&#x27;</span><span class="op">,</span> <span class="str">&#x27;height&#x27;</span><span class="op">:</span> <span class="str">&#x27;168cm&#x27;</span><span class="op">}</span>
+d<span class="op">.</span><span class="fn">update</span><span class="op">(</span>e<span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">.</span><span class="fn">items</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">.</span><span class="fn">keys</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>
+<span class="fn">print</span><span class="op">(</span>d<span class="op">.</span><span class="fn">values</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></code></pre></div>
+                <button onclick="ch6LoadExample(5)" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold">載入程式實驗室 →</button>
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3"><summary class="text-xs font-bold cursor-pointer text-emerald-800">查看預期輸出</summary><pre class="text-xs font-mono text-slate-700 overflow-x-auto whitespace-pre-wrap mt-2">{&#x27;name&#x27;: &#x27;Joan&#x27;, &#x27;height&#x27;: &#x27;168cm&#x27;, &#x27;hobby&#x27;: &#x27;dancing&#x27;}
+dict_items([(&#x27;name&#x27;, &#x27;Joan&#x27;), (&#x27;height&#x27;, &#x27;168cm&#x27;), (&#x27;hobby&#x27;, &#x27;dancing&#x27;)])
+dict_keys([&#x27;name&#x27;, &#x27;height&#x27;, &#x27;hobby&#x27;])
+dict_values([&#x27;Joan&#x27;, &#x27;168cm&#x27;, &#x27;dancing&#x27;])</pre></details>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs"><strong>⚠️ 考題重點：</strong>update() 原地修改並回傳 None。教材中稱重複值取代，準確而言是重複的鍵。</div>
+            </div>
+          </section>
+          <section id="sec6-7" class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200 scroll-mt-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <h3 class="text-xl font-bold text-[#153d32] flex items-center gap-2"><span class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-900 flex items-center justify-center font-mono text-sm font-bold">6.7</span>走訪、計數與關鍵字參數</h3><span class="text-xs text-slate-400 font-mono shrink-0 ml-2">延伸</span>
+            </div>
+            <div class="space-y-5 text-sm text-slate-700 leading-relaxed">
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="font-bold text-emerald-950 mb-1">💡 老師白話說</div><p>搭配第四章 for 迴圈，可以逐一讀出鍵和值。用 get() 搭配預設值 0，可以統計文字出現次數。</p></div>
+              <p>使用 for key, value in d.items() 逐項走訪。利用 get(key, 0) 可統計字元次數。函式的 **kwargs 將額外關鍵字參數收集為字典，對應附錄 A 第 21 題。</p>
+              <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-bold text-emerald-800">📘 範例 7：走訪、計數與關鍵字參數</div>
+                <div class="code-block p-3.5 pt-9 text-xs leading-relaxed relative group">
+                  <button onclick="copyCode(this)" class="absolute top-2 right-2 px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-[10px]">複製</button>
+<pre><code>counts <span class="op">=</span> <span class="op">{</span><span class="op">}</span>
+<span class="kw">for</span> c <span class="kw">in</span> <span class="str">&#x27;banana&#x27;</span><span class="op">:</span>
+    counts<span class="op">[</span>c<span class="op">]</span> <span class="op">=</span> counts<span class="op">.</span><span class="fn">get</span><span class="op">(</span>c<span class="op">,</span> <span class="num">0</span><span class="op">)</span> <span class="op">+</span> <span class="num">1</span>
+<span class="kw">for</span> key<span class="op">,</span> value <span class="kw">in</span> counts<span class="op">.</span><span class="fn">items</span><span class="op">(</span><span class="op">)</span><span class="op">:</span>
+    <span class="fn">print</span><span class="op">(</span>key<span class="op">,</span> value<span class="op">)</span>
+<span class="kw">def</span> func<span class="op">(</span><span class="op">**</span>num<span class="op">)</span><span class="op">:</span>
+    <span class="kw">return</span> num
+<span class="fn">print</span><span class="op">(</span>func<span class="op">(</span>a<span class="op">=</span><span class="num">0</span><span class="op">,</span> b<span class="op">=</span><span class="num">2</span><span class="op">,</span> c<span class="op">=</span><span class="num">5</span><span class="op">)</span><span class="op">)</span></code></pre></div>
+                <button onclick="ch6LoadExample(6)" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold">載入程式實驗室 →</button>
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3"><summary class="text-xs font-bold cursor-pointer text-emerald-800">查看預期輸出</summary><pre class="text-xs font-mono text-slate-700 overflow-x-auto whitespace-pre-wrap mt-2">b 1
+a 3
+n 2
+{&#x27;a&#x27;: 0, &#x27;b&#x27;: 2, &#x27;c&#x27;: 5}</pre></details>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs"><strong>⚠️ 考題重點：</strong>**kwargs 是函式進階用法；本節主要著重其回傳字典的特性。</div>
+            </div>
+          </section>
+          <section id="sec6-lab" class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-md scroll-mt-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4"><div><span class="text-xs font-mono text-amber-400 font-bold uppercase tracking-wider">Interactive Dictionary Lab</span><h3 class="text-xl font-bold mt-0.5">⚡ 第六章字典方法互動實驗室</h3></div><button onclick="ch6DictReset()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs">重置字典</button></div>
+            <p class="text-slate-300 text-xs sm:text-sm mb-5">點擊按鈕，觀察鍵值配對的變化、回傳結果及字典長度。本工具為指定操作的視覺化模擬。</p>
+            <div class="bg-slate-950/80 border border-slate-700 rounded-xl p-4 mb-4"><div class="flex justify-between text-xs text-slate-400 font-mono mb-3"><span>目前字典：<strong class="text-emerald-400">d</strong></span><span id="ch6-dict-len"></span></div><div id="ch6-dict-visual" class="flex flex-wrap gap-2.5 min-h-[64px] items-center"></div><pre id="ch6-dict-log" class="mt-3 pt-3 border-t border-slate-800 font-mono text-xs text-amber-300 whitespace-pre-wrap"></pre></div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs font-mono">
+<button onclick="ch6DictRun('add')" class="p-2.5 bg-emerald-700 hover:bg-emerald-600 rounded-xl text-left transition"><div class="font-bold break-words">d[&#x27;city&#x27;] = &#x27;台北&#x27;</div><div class="text-[11px] text-slate-200 font-sans">新增鍵值</div></button>
+<button onclick="ch6DictRun('change')" class="p-2.5 bg-emerald-700 hover:bg-emerald-600 rounded-xl text-left transition"><div class="font-bold break-words">d[&#x27;age&#x27;] = 20</div><div class="text-[11px] text-slate-200 font-sans">修改／新增鍵</div></button>
+<button onclick="ch6DictRun('get')" class="p-2.5 bg-sky-700 hover:bg-sky-600 rounded-xl text-left transition"><div class="font-bold break-words">d.get(&#x27;email&#x27;, &#x27;未填&#x27;)</div><div class="text-[11px] text-slate-200 font-sans">安全查詢</div></button>
+<button onclick="ch6DictRun('pop')" class="p-2.5 bg-rose-700 hover:bg-rose-600 rounded-xl text-left transition"><div class="font-bold break-words">d.pop(&#x27;city&#x27;, None)</div><div class="text-[11px] text-slate-200 font-sans">取出並刪除</div></button>
+<button onclick="ch6DictRun('update')" class="p-2.5 bg-emerald-700 hover:bg-emerald-600 rounded-xl text-left transition"><div class="font-bold break-words">d.update({&#x27;age&#x27;: 21})</div><div class="text-[11px] text-slate-200 font-sans">合併並覆蓋</div></button>
+<button onclick="ch6DictRun('keys')" class="p-2.5 bg-sky-700 hover:bg-sky-600 rounded-xl text-left transition"><div class="font-bold break-words">list(d.keys())</div><div class="text-[11px] text-slate-200 font-sans">所有鍵</div></button>
+<button onclick="ch6DictRun('values')" class="p-2.5 bg-sky-700 hover:bg-sky-600 rounded-xl text-left transition"><div class="font-bold break-words">list(d.values())</div><div class="text-[11px] text-slate-200 font-sans">所有值</div></button>
+<button onclick="ch6DictRun('items')" class="p-2.5 bg-sky-700 hover:bg-sky-600 rounded-xl text-left transition"><div class="font-bold break-words">list(d.items())</div><div class="text-[11px] text-slate-200 font-sans">所有鍵值配對</div></button>
+<button onclick="ch6DictRun('in')" class="p-2.5 bg-amber-700 hover:bg-amber-600 rounded-xl text-left transition"><div class="font-bold break-words">&#x27;name&#x27; in d</div><div class="text-[11px] text-slate-200 font-sans">檢查鍵存在</div></button>
+<button onclick="ch6DictRun('copy')" class="p-2.5 bg-sky-700 hover:bg-sky-600 rounded-xl text-left transition"><div class="font-bold break-words">d.copy()</div><div class="text-[11px] text-slate-200 font-sans">淺層複製</div></button>
+<button onclick="ch6DictRun('del')" class="p-2.5 bg-rose-700 hover:bg-rose-600 rounded-xl text-left transition"><div class="font-bold break-words">del d[&#x27;age&#x27;]</div><div class="text-[11px] text-slate-200 font-sans">刪除指定鍵</div></button>
+<button onclick="ch6DictRun('clear')" class="p-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-left transition"><div class="font-bold break-words">d.clear()</div><div class="text-[11px] text-slate-200 font-sans">清空字典</div></button>
+            </div>
+          </section>
+          <section id="sec6-python" class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-md scroll-mt-6">
+            <span class="text-xs font-mono text-amber-400 font-bold uppercase tracking-wider">CH06 PYTHON LAB</span><h3 class="text-xl font-bold mt-1 mb-3">⚡ Python 程式實驗室</h3>
+            <p class="text-slate-300 text-xs sm:text-sm mb-4">可修改上方範例並實際執行 Python。需網路連線下載 Pyodide；可按停止執行中斷程式。</p>
+            <textarea id="ch6-editor" spellcheck="false" aria-label="Python 程式碼" class="w-full min-h-[220px] bg-slate-950 border border-slate-700 rounded-xl p-4 font-mono text-sm text-white"></textarea>
+            <div class="flex flex-wrap gap-2 mt-3"><button id="ch6-run" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 rounded-lg text-xs font-bold">執行 Python</button><button onclick="ch6CopyEditor()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs">複製程式碼</button><button onclick="ch6LoadExample(ch6Current)" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs">重設範例</button></div>
+            <p id="ch6-status" class="text-xs text-slate-300 mt-3" role="status">尚未載入 Python 執行環境</p><pre id="ch6-output" class="bg-slate-950 border border-slate-700 rounded-xl p-4 mt-2 font-mono text-xs text-emerald-400 whitespace-pre-wrap" aria-live="polite">等待執行…</pre>
+          </section>
+          <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200">
+            <h3 class="text-xl font-bold text-[#153d32] mb-3">教材與題庫來源</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">教材：《運算思維與 Python 程式設計》課本 PDF，6-4 dict 字典（印刷頁125–129）。題庫原題：課後練習第27、31題；附錄A第21題；GLAD ICTP 核心能力第42、81題。另有26道教材延伸題，不屬於原始 PDF 考題。原有五章題庫照原附件保留，故跨章概念可能重複。</p>
+            <div class="flex flex-wrap gap-2 mt-4"><a href="#quiz-section" onclick="filterQuiz('ch6')" class="px-4 py-2 bg-[#153d32] hover:bg-emerald-800 rounded-xl text-white text-sm font-bold">開始第六章測驗（31題） →</a><a href="#quiz-section" onclick="filterQuiz('ch6-source')" class="px-4 py-2 bg-amber-100 text-amber-950 rounded-xl text-sm font-bold">只練習 PDF 原題（5題）</a></div>
+          </section>
+        </div>
+      </div>
+
       <!-- =====================================================================
-           隨堂練習題庫（完整保留原有 Ch01-Ch04 題庫 ＋ 新增 Ch05 31題）
+           隨堂練習題庫（完整保留原有 Ch01–Ch05 題庫 ＋ 新增 Ch06 31題）
       ===================================================================== -->
       <section id="quiz-section" class="pt-6 scroll-mt-6">
         <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100 text-emerald-900 rounded-full text-xs font-bold mb-2">
-                <span>GLAD ICTP / MTA 認證完整題庫</span>
+                <span>GLAD ICTP / MTA 認證與教材練習題庫</span>
               </div>
-              <h2 class="text-2xl font-bold text-slate-900">📝 隨堂練習題庫（Ch01–Ch05 完整收錄）</h2>
+              <h2 class="text-2xl font-bold text-slate-900">📝 隨堂練習題庫（Ch01–Ch06 完整收錄）</h2>
               <p class="text-slate-600 text-sm mt-1">
-                完整保留第 1～4 章核心認證試題，並全新加入<strong>第 5 章（串列、元組、切片與排序演算法）31 題</strong>完整解析。
+                完整保留第 1～5 章原有試題，新增<strong>第 6 章（字典）31 題</strong>，包含 PDF 原題 5 題及教材延伸 26 題，均有答案解析。
               </p>
             </div>
 
@@ -1052,6 +1310,9 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
             <button onclick="filterQuiz('all')" data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#153d32] text-white shadow-xs transition">
               全部題庫 (<span id="count-all">0</span>題)
             </button>
+            <button onclick="filterQuiz('ch6')" data-filter="ch6" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 text-amber-950 hover:bg-amber-200 transition">⭐ 第六章：字典 (<span id="count-ch6">0</span>題)</button>
+            <button onclick="filterQuiz('ch6-source')" data-filter="ch6-source" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">第六章 PDF 原題 (<span id="count-ch6-source">0</span>題)</button>
+            <button onclick="filterQuiz('ch6-extra')" data-filter="ch6-extra" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">第六章延伸 (<span id="count-ch6-extra">0</span>題)</button>
             <button onclick="filterQuiz('ch5')" data-filter="ch5" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 text-amber-950 hover:bg-amber-200 transition">
               ⭐ 第五章：串列與元組 (<span id="count-ch5">0</span>題)
             </button>
@@ -1075,7 +1336,7 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
       </section>
 
       <footer class="text-center text-xs text-slate-400 py-8 border-t border-slate-200">
-        Python 零基礎入門講義｜PY NOTES • 完整還原版（Ch01–Ch04 完整保留 ＋ Ch05 串列與元組擴充）
+        Python 零基礎入門講義｜PY NOTES • Ch01–Ch06 完整版（Ch01–Ch05 保留 ＋ Ch06 字典擴充）
       </footer>
 
     </main>
@@ -1707,7 +1968,39 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
         options: ['45', '90', '50', '以上皆非'],
         answer: 0,
         explanation: 'n 筆資料泡沫排序最多需要 n(n-1)/2 = 10 × 9 / 2 = 45 次交換。'
-      }
+      },
+      // --- 第六章：字典，原始 PDF 5 題、教材延伸 26 題 ---
+      {"id": "ch6-01", "chapter": "ch6", "source": "課後練習 PDF｜第 27 題", "question": "關於容器資料型別的陳述，下列何者不正確？", "code": null, "options": ["set(集合)資料具有無序與互異的特性", "set 資料放置於中括號[]內", "tuple 是不可變物件", "dict（字典）是「鍵（Key）」與「值（Value）」對應的物件，是可變物件"], "answer": 1, "explanation": "集合的常見字面量使用大括號；空集合使用 set()。dict 為可變的鍵值映射。", "sourceType": "pdf"},
+      {"id": "ch6-02", "chapter": "ch6", "source": "課後練習 PDF｜第 31 題", "question": "關於 dict 字典資料型態的陳述，下列何者不正確？", "code": null, "options": ["資料放置於大括號{}內", "每一筆資料是一對 key:value", "適用於序列型別的「切片」運算，在字典中就無法使用", "dict 字典中的 value 必須是不可變的資料型態"], "answer": 3, "explanation": "value 可以是 list、dict 等可變物件；key 才需可雜湊。", "sourceType": "pdf"},
+      {"id": "ch6-03", "chapter": "ch6", "source": "附錄 A PDF｜第 21 題", "question": "請寫出底下程式碼的執行結果：", "code": "def func(**num):\n    return num\n\nprint(func(a=0, b=2, c=5))", "options": ["{'a': 0, 'b': 2, 'c': 5}", "{'a': 5, 'b': 2, 'c': 5}", "{'a': 0, 'b': 5, 'c': 2}", "{'a': 2, 'b': 0, 'c': 5}"], "answer": 0, "explanation": "**num 收集關鍵字參數為字典，return num 將它傳回。", "sourceType": "pdf"},
+      {"id": "ch6-04", "chapter": "ch6", "source": "GLAD ICTP 核心能力 PDF｜第 42 題", "question": "請寫出底下程式碼的輸出結果", "code": "d3={\"name\":\"Axel\",\"weight\":'80KG'}\nd4={\"weight\":\"75KG\", \"height\":'185cm'}\nd3.update(d4)\nprint(d3)", "options": ["{'name': 'Axel', 'weight': '75KG', 'height': '185cm'}", "{'name': 'Axel', 'weight': '80KG'}", "{'name': 'Axel', 'height': '185cm'}", "{'name': 'Axel', 'weight': '80KG', 'height': '185cm'}"], "answer": 0, "explanation": "update() 覆蓋 weight 並新增 height；name 保持不變。", "sourceType": "pdf"},
+      {"id": "ch6-05", "chapter": "ch6", "source": "GLAD ICTP 核心能力 PDF｜第 81 題", "question": "關於 dict 字典資料型態的陳述，下列何者不正確？", "code": null, "options": ["dict 字典中的 value 必須是不可變的資料型態", "資料放置於大括號{}內", "每一筆資料是一對 key:value", "適用於序列型別的「切片」運算，在字典中就無法使用"], "answer": 0, "explanation": "字典的值可為任意物件，包含可變物件。此題與課後第31題概念相同但選項順序不同。", "sourceType": "pdf"},
+      {"id": "ch6-06", "chapter": "ch6", "source": "教材延伸｜6-4-1", "question": "下列何者建立空字典？", "code": null, "options": ["[]", "{}", "()", "set()"], "answer": 1, "explanation": "{} 建立空字典；set() 建立空集合。", "sourceType": "extra"},
+      {"id": "ch6-07", "chapter": "ch6", "source": "教材延伸｜6-4-1", "question": "下列何者不能當作一般字典的鍵？", "code": null, "options": ["整數", "字串", "由整數組成的 tuple", "list"], "answer": 3, "explanation": "list 不可雜湊。", "sourceType": "extra"},
+      {"id": "ch6-08", "chapter": "ch6", "source": "教材延伸｜6-4-1", "question": "下列程式輸出為何？", "code": "d={'name':'Andy','age':18}\nprint(d['name'])", "options": ["Andy", "name", "18", "KeyError"], "answer": 0, "explanation": "使用 name 鍵取得 Andy。", "sourceType": "extra"},
+      {"id": "ch6-09", "chapter": "ch6", "source": "教材延伸｜6-4-1", "question": "下列程式輸出為何？", "code": "d={}\nprint(d['x'])", "options": ["None", "空字典", "KeyError", "0"], "answer": 2, "explanation": "直接索引不存在的鍵會拋出 KeyError。", "sourceType": "extra"},
+      {"id": "ch6-10", "chapter": "ch6", "source": "教材延伸｜6-4-1", "question": "哪一個敘述能建立含有兩個鍵值配對的字典？", "code": null, "options": ["dict(name=\"Amy\", age=20)", "dict(\"Amy\", 20)", "[\"Amy\",20]", "(\"Amy\",20)"], "answer": 0, "explanation": "dict 接受關鍵字參數。", "sourceType": "extra"},
+      {"id": "ch6-11", "chapter": "ch6", "source": "教材延伸｜6-4-2", "question": "同一個鍵出現兩次時，結果為何？", "code": null, "options": ["保留兩個值", "保留第一個值", "保留最後一個值", "一定出錯"], "answer": 2, "explanation": "同鍵後值覆蓋前值。", "sourceType": "extra"},
+      {"id": "ch6-12", "chapter": "ch6", "source": "教材延伸｜6-4-2", "question": "執行後 d 為何？", "code": "d={'a':1}\nd['a']=2\nprint(d)", "options": ["{'a': 1}", "{'a': 2}", "{'a': 1, 'a': 2}", "錯誤"], "answer": 1, "explanation": "指定既有鍵會修改值。", "sourceType": "extra"},
+      {"id": "ch6-13", "chapter": "ch6", "source": "教材延伸｜6-4-2", "question": "執行後有幾筆資料？", "code": "d={'a':1}\nd['b']=2\nprint(len(d))", "options": ["0", "1", "2", "3"], "answer": 2, "explanation": "新增鍵 b。", "sourceType": "extra"},
+      {"id": "ch6-14", "chapter": "ch6", "source": "教材延伸｜6-4-2", "question": "何者可移除鍵 city？", "code": null, "options": ["del d['city']", "del d", "d['city']=None", "d.clear()"], "answer": 0, "explanation": "del d[key] 移除單項；clear() 清除全部。", "sourceType": "extra"},
+      {"id": "ch6-15", "chapter": "ch6", "source": "教材延伸｜6-4-3", "question": "執行後輸出為何？", "code": "d={'name':'Andy','age':18,'city':'台北','city':'高雄'}\nprint(len(d))", "options": ["2", "3", "4", "5"], "answer": 1, "explanation": "重複 city 鍵只算一次。", "sourceType": "extra"},
+      {"id": "ch6-16", "chapter": "ch6", "source": "教材延伸｜6-4-4", "question": "執行後輸出為何？", "code": "d={'name':'Andy'}\nprint('Andy' in d)", "options": ["True", "False", "Andy", "錯誤"], "answer": 1, "explanation": "in 預設檢查鍵，而非值。", "sourceType": "extra"},
+      {"id": "ch6-17", "chapter": "ch6", "source": "教材延伸｜6-4-4", "question": "如何檢查字典中是否存在值 Andy？", "code": null, "options": ["'Andy' in d.keys()", "'Andy' in d.values()", "'Andy' in d", "d.get(Andy)"], "answer": 1, "explanation": "values() 傳回值的檢視。", "sourceType": "extra"},
+      {"id": "ch6-18", "chapter": "ch6", "source": "教材延伸｜6-4-4", "question": "兩字典的鍵值相同但建立順序不同，== 的結果？", "code": "print({'a':1,'b':2} == {'b':2,'a':1})", "options": ["False", "True", "None", "一定錯誤"], "answer": 1, "explanation": "字典相等比較依鍵值內容。", "sourceType": "extra"},
+      {"id": "ch6-19", "chapter": "ch6", "source": "教材延伸｜6-4-4", "question": "哪一個運算不適用於一般 dict？", "code": null, "options": ["in", "not in", "==", "+"], "answer": 3, "explanation": "dict 不支援序列串接 +。", "sourceType": "extra"},
+      {"id": "ch6-20", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "輸出為何？", "code": "d={}\nprint(d.get('x'))", "options": ["None", "0", "KeyError", "x"], "answer": 0, "explanation": "get 未指定預設值時回傳 None。", "sourceType": "extra"},
+      {"id": "ch6-21", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "輸出為何？", "code": "d={}\nprint(d.get('x',0))", "options": ["None", "0", "KeyError", "x"], "answer": 1, "explanation": "找不到鍵時回傳指定預設值。", "sourceType": "extra"},
+      {"id": "ch6-22", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "輸出為何？", "code": "d={'a':1,'b':2}\nprint(d.pop('b'))", "options": ["2", "1", "None", "KeyError"], "answer": 0, "explanation": "pop 移除並回傳鍵所對應的值。", "sourceType": "extra"},
+      {"id": "ch6-23", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "輸出為何？", "code": "d={'a':1}\nd.clear()\nprint(d)", "options": ["[]", "None", "{}", "KeyError"], "answer": 2, "explanation": "clear 清空字典。", "sourceType": "extra"},
+      {"id": "ch6-24", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "執行後輸出為何？", "code": "d={'a':1}\ne=d.copy()\ne['a']=2\nprint(d['a'])", "options": ["1", "2", "3", "錯誤"], "answer": 0, "explanation": "copy 建立獨立外層字典，修改副本鍵值不改原字典。", "sourceType": "extra"},
+      {"id": "ch6-25", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "哪個方法取得所有鍵？", "code": null, "options": ["items()", "values()", "keys()", "pop()"], "answer": 2, "explanation": "keys() 提供鍵的動態檢視。", "sourceType": "extra"},
+      {"id": "ch6-26", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "哪個方法取得鍵值配對？", "code": null, "options": ["items()", "keys()", "values()", "clear()"], "answer": 0, "explanation": "items() 提供 (key, value) 配對。", "sourceType": "extra"},
+      {"id": "ch6-27", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "輸出為何？", "code": "d={'a':1}\nd.update({'a':2})\nprint(d['a'])", "options": ["1", "2", "None", "錯誤"], "answer": 1, "explanation": "update 以相同鍵的後者覆蓋。", "sourceType": "extra"},
+      {"id": "ch6-28", "chapter": "ch6", "source": "教材延伸｜6-4-5", "question": "輸出為何？", "code": "d={'a':1,'b':2}\nprint(list(d.values()))", "options": ["['a', 'b']", "[1, 2]", "[('a',1),('b',2)]", "錯誤"], "answer": 1, "explanation": "values() 檢視轉為 list。", "sourceType": "extra"},
+      {"id": "ch6-29", "chapter": "ch6", "source": "教材延伸｜延伸", "question": "迴圈會輸出什麼？", "code": "d={'a':1,'b':2}\nfor x in d:\n    print(x)", "options": ["a 然後 b", "1 然後 2", "a:1 然後 b:2", "錯誤"], "answer": 0, "explanation": "直接走訪 dict 會取得鍵。", "sourceType": "extra"},
+      {"id": "ch6-30", "chapter": "ch6", "source": "教材延伸｜延伸", "question": "以下程式最後 counts[\"a\"] 為何？", "code": "counts={}\nfor c in 'banana':\n    counts[c]=counts.get(c,0)+1\nprint(counts['a'])", "options": ["1", "2", "3", "4"], "answer": 2, "explanation": "banana 中 a 出現三次。", "sourceType": "extra"},
+      {"id": "ch6-31", "chapter": "ch6", "source": "教材延伸｜延伸", "question": "以下程式輸出為何？", "code": "def f(**kw):\n    return kw\nprint(f(x=1,y=2))", "options": ["(1, 2)", "{'x': 1, 'y': 2}", "[1, 2]", "None"], "answer": 1, "explanation": "**kw 將關鍵字參數收集成字典。", "sourceType": "extra"}
     ];
 
     let userAnswers = {};
@@ -1733,6 +2026,9 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
       document.getElementById('sidebar-quiz-bar').style.width = `${Math.round((answeredIds.length / total) * 100)}%`;
 
       document.getElementById('count-all').textContent = total;
+      document.getElementById('count-ch6').textContent = quizData.filter(q => q.chapter === 'ch6').length;
+      document.getElementById('count-ch6-source').textContent = quizData.filter(q => q.chapter === 'ch6' && q.sourceType === 'pdf').length;
+      document.getElementById('count-ch6-extra').textContent = quizData.filter(q => q.chapter === 'ch6' && q.sourceType === 'extra').length;
       document.getElementById('count-ch5').textContent = quizData.filter(q => q.chapter === 'ch5').length;
       document.getElementById('count-ch1').textContent = quizData.filter(q => q.chapter === 'ch1').length;
       document.getElementById('count-ch2').textContent = quizData.filter(q => q.chapter === 'ch2').length;
@@ -1744,6 +2040,8 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
       const container = document.getElementById('quiz-container');
       const filtered = currentFilter === 'all'
         ? quizData
+        : currentFilter === 'ch6-source' ? quizData.filter(q => q.chapter === 'ch6' && q.sourceType === 'pdf')
+        : currentFilter === 'ch6-extra' ? quizData.filter(q => q.chapter === 'ch6' && q.sourceType === 'extra')
         : quizData.filter(q => q.chapter === currentFilter);
 
       const labels = ['A', 'B', 'C', 'D'];
@@ -1752,7 +2050,8 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
         ch2: 'CH 02 輸入與字串',
         ch3: 'CH 03 選擇結構',
         ch4: 'CH 04 迴圈結構',
-        ch5: 'CH 05 串列與元組'
+        ch5: 'CH 05 串列與元組',
+        ch6: 'CH 06 字典'
       };
 
       container.innerHTML = filtered.map((q, idx) => {
@@ -1760,7 +2059,7 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
         const selectedIdx = userAnswers[q.id];
         const isCorrect = selectedIdx === q.answer;
 
-        const chapterBadge = q.chapter === 'ch5'
+        const chapterBadge = ['ch5', 'ch6'].includes(q.chapter)
           ? `<span class="px-2.5 py-0.5 bg-amber-100 text-amber-900 font-bold text-[11px] rounded-md">${chNames[q.chapter]}</span>`
           : `<span class="px-2.5 py-0.5 bg-emerald-50 text-emerald-800 font-semibold text-[11px] rounded-md">${chNames[q.chapter]}</span>`;
 
@@ -1845,7 +2144,7 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
       document.querySelectorAll('.filter-btn').forEach(btn => {
         if (btn.dataset.filter === filterKey) {
           btn.className = 'filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#153d32] text-white shadow-xs transition';
-        } else if (btn.dataset.filter === 'ch5') {
+        } else if (['ch5', 'ch6'].includes(btn.dataset.filter)) {
           btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 text-amber-950 hover:bg-amber-200 transition';
         } else {
           btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
@@ -1924,6 +2223,56 @@ t2 = <span class="fn">tuple</span>(temp_list) <span class="com"># 再封回元�
       renderLab();
       renderQuiz();
     });
+
+    // 第六章專用互動實驗室（與原有 CH01–CH05 工具隔離）
+    const ch6Examples = ["d = {'name': 'Andy', 'age': 18, 'city': '台北'}\nprint(d['name'])\nprint(d['age'])\nprint(d['city'])\na = dict(name='Andy', age=18)\nb = {}\nb['name'] = 'Andy'\nprint(a, b)", "d = {'name': 'Andy', 'age': 18, 'city': '台北', 'city': '高雄'}\nprint(d['city'])\nd['name'] = 'Tom'\nd['hobby'] = '籃球'\nprint(d)\ndel d['hobby']\nprint(d)", "d = {'name': 'Andy', 'age': 18, 'city': '台北', 'city': '高雄'}\nprint(len(d))\nscores = {'Amy': 90, 'Bob': 80}\nprint(sum(scores.values()))", "d = {'name': 'Andy', 'age': 18}\nprint('name' in d)\nprint('Andy' in d)\nprint('city' not in d)\nprint(d == {'age': 18, 'name': 'Andy'})", "d = {'name': 'Andy', 'age': 18, 'city': '台北'}\nprint(d.get('age'))\nprint(d.get('email', '未填'))\ne = d.copy()\nprint(e.pop('city'))\nprint(e)\nprint(d)\ne.clear()\nprint(e)", "d = {'name': 'Joan', 'height': '180cm'}\ne = {'hobby': 'dancing', 'height': '168cm'}\nd.update(e)\nprint(d)\nprint(d.items())\nprint(d.keys())\nprint(d.values())", "counts = {}\nfor c in 'banana':\n    counts[c] = counts.get(c, 0) + 1\nfor key, value in counts.items():\n    print(key, value)\ndef func(**num):\n    return num\nprint(func(a=0, b=2, c=5))"];
+    let ch6Current = 0, ch6Dict = new Map(), ch6Worker = null, ch6Timer = null, ch6Job = 0;
+    const ch6El = id => document.getElementById(id);
+    function ch6Repr(v) {
+      if (v === null) return 'None';
+      if (typeof v === 'boolean') return v ? 'True' : 'False';
+      if (typeof v === 'string') return "'" + v.replace(/\\/g,'\\\\').replace(/'/g,"\\'") + "'";
+      if (Array.isArray(v)) return '[' + v.map(ch6Repr).join(', ') + ']';
+      if (v instanceof Map) return '{' + [...v].map(([k,val]) => ch6Repr(k)+': '+ch6Repr(val)).join(', ') + '}';
+      return String(v);
+    }
+    function ch6DictRender(log) {
+      ch6El('ch6-dict-len').textContent = 'len(d) = '+ch6Dict.size;
+      ch6El('ch6-dict-visual').innerHTML = ch6Dict.size ? [...ch6Dict].map(([key,val]) => `<div class="bg-slate-800 border border-emerald-600 rounded-xl p-3 text-center min-w-[90px]"><div class="text-xs text-emerald-300 font-mono">${escapeHtml(ch6Repr(key))}</div><div class="text-slate-400 text-xs">↓</div><div class="text-white font-bold font-mono">${escapeHtml(ch6Repr(val))}</div></div>`).join('') : '<span class="text-xs text-slate-400">{}（空字典）</span>';
+      ch6El('ch6-dict-log').textContent = log + '\n目前 d = ' + ch6Repr(ch6Dict);
+    }
+    function ch6DictReset() {ch6Dict = new Map([['name','Andy'],['age',18]]);ch6DictRender('>>> d = '+ch6Repr(ch6Dict));}
+    function ch6DictRun(op) {
+      let log='';
+      switch(op){
+        case 'add': ch6Dict.set('city','台北');log=">>> d['city'] = '台北'";break;
+        case 'change': ch6Dict.set('age',20);log=">>> d['age'] = 20";break;
+        case 'get': log=">>> d.get('email', '未填')\n"+ch6Repr(ch6Dict.has('email')?ch6Dict.get('email'):'未填');break;
+        case 'pop': log=">>> d.pop('city', None)\n"+ch6Repr(ch6Dict.has('city')?ch6Dict.get('city'):null);ch6Dict.delete('city');break;
+        case 'update': ch6Dict.set('age',21);log=">>> d.update({'age': 21})";break;
+        case 'keys':log='>>> list(d.keys())\n'+ch6Repr([...ch6Dict.keys()]);break;
+        case 'values':log='>>> list(d.values())\n'+ch6Repr([...ch6Dict.values()]);break;
+        case 'items':log='>>> list(d.items())\n['+[...ch6Dict].map(([k,v])=>'('+ch6Repr(k)+', '+ch6Repr(v)+')').join(', ')+']';break;
+        case 'in':log=">>> 'name' in d\n"+ch6Repr(ch6Dict.has('name'));break;
+        case 'copy':log='>>> d.copy()\n'+ch6Repr(new Map(ch6Dict));break;
+        case 'del':log=">>> del d['age']";if(!ch6Dict.delete('age'))log+="\nKeyError: 'age'";break;
+        case 'clear':ch6Dict.clear();log='>>> d.clear()';break;
+      }
+      ch6DictRender(log);
+    }
+    function ch6LoadExample(i) {if(ch6Worker)ch6Finish('已停止');ch6Current=i;ch6El('ch6-editor').value=ch6Examples[i];ch6El('ch6-output').textContent='等待執行…';ch6El('sec6-python').scrollIntoView({behavior:'smooth'});}
+    async function ch6CopyEditor(){const t=ch6El('ch6-editor');try{await navigator.clipboard.writeText(t.value);showToast('✅ 程式碼已複製到剪貼簿');}catch(e){t.select();if(document.execCommand('copy'))showToast('✅ 程式碼已複製到剪貼簿');else showToast('請按 Ctrl+C 複製已選取的程式碼');}}
+    function ch6Finish(status){clearTimeout(ch6Timer);if(ch6Worker)ch6Worker.terminate();ch6Worker=null;ch6El('ch6-run').textContent='執行 Python';if(status)ch6El('ch6-status').textContent=status;}
+    const ch6WorkerCode = `importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');let p;onmessage=async e=>{const {code,id}=e.data;try{if(!p){postMessage({id,status:'正在下載 Python 執行環境…'});p=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});}postMessage({id,status:'Python 已就緒'});p.setStdout({batched:text=>postMessage({id,text})});p.setStderr({batched:text=>postMessage({id,text})});let g=p.toPy({});try{await p.runPythonAsync(code,{globals:g});postMessage({id,done:true})}finally{g.destroy()}}catch(err){postMessage({id,error:String(err),done:true})}}`;
+    function ch6RunPython(){
+      if(ch6Worker){ch6Finish('已停止');return;}
+      let url;try{url=URL.createObjectURL(new Blob([ch6WorkerCode],{type:'text/javascript'}));ch6Worker=new Worker(url);}catch(e){ch6El('ch6-status').textContent='無法建立執行環境：'+e;return;}finally{if(url)URL.revokeObjectURL(url);}
+      const id=++ch6Job;ch6El('ch6-output').textContent='';ch6El('ch6-run').textContent='停止執行';ch6El('ch6-status').textContent='載入中…';
+      ch6Worker.onmessage=e=>{const d=e.data;if(d.id!==id)return;if(d.status)ch6El('ch6-status').textContent=d.status;if(d.text!==undefined)ch6El('ch6-output').textContent+=d.text+'\n';if(d.error)ch6El('ch6-output').textContent+=d.error;if(d.done){if(!ch6El('ch6-output').textContent)ch6El('ch6-output').textContent='執行完成（無輸出）';ch6Finish(d.error?'執行錯誤':'執行完成');}};
+      ch6Worker.onerror=e=>{ch6El('ch6-output').textContent=e.message||'無法載入 Python';ch6Finish('Python 載入失敗，請確認網路或瀏覽器設定');};
+      ch6Timer=setTimeout(()=>ch6Finish('執行逾時，已停止'),120000);ch6Worker.postMessage({id,code:ch6El('ch6-editor').value});
+    }
+    window.addEventListener('DOMContentLoaded',()=>{ch6DictReset();ch6El('ch6-editor').value=ch6Examples[0];ch6El('ch6-run').addEventListener('click',ch6RunPython);});
   </script>
 </body>
 </html>
