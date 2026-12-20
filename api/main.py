@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from google.cloud import firestore
 from google.auth.credentials import Credentials
 import datetime, requests
-from google.api_core.exceptions import GoogleAPICallError
+from google.api_core.exceptions import GoogleAPICallError, FailedPrecondition, AlreadyExists, Aborted
 from pydantic import BaseModel, Field, StrictInt
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -58,7 +58,42 @@ def database():
     return firestore.Client(project=PROJECT,credentials=creds)
 
 def atomic(db, fn):
-    return firestore.transactional(fn)(db.transaction())
+    # Firebase ID tokens use client security rules. Commit all changes together
+    # with a version check on every modified document, retrying stale reads.
+    for _ in range(4):
+        tx=Changes(db)
+        try:
+            result=fn(tx)
+            tx.commit()
+            return result
+        except (FailedPrecondition,AlreadyExists,Aborted):
+            time.sleep(rng.uniform(.025,.12))
+    raise HTTPException(409,'資料已變動，請更新後重試')
+
+class Changes:
+    def __init__(self,db):
+        self.db=db
+        self.updates={}
+        self.docs={}
+        self.new={}
+    def get(self,ref):
+        if ref.path not in self.docs:
+            self.docs[ref.path]=ref.get()
+        return self.docs[ref.path]
+    def create(self,ref,values):
+        self.new[ref]=values
+    def update(self,ref,values):
+        self.updates.setdefault(ref,{}).update(values)
+    def commit(self):
+        if not self.new and not self.updates:
+            return
+        batch=self.db.batch()
+        for ref,v in self.new.items():
+            batch.create(ref,v)
+        for ref,v in self.updates.items():
+            prior=self.docs[ref.path].update_time
+            batch.update(ref,v,option=self.db.write_option(last_update_time=prior))
+        batch.commit()
 
 def account(uid, name):
     return dict(uid=uid, name=name, initial=True, password=os.environ['EXAM_DEFAULT_HASH'],
@@ -74,7 +109,7 @@ def initialize():
     require(len(roster)==69 and all(re.fullmatch('[0-9]{10}',k) and v for k,v in roster.items()),
             '名單尚未完成核對',503)
     def seed(tx):
-        if ctrl.get(transaction=tx).exists:
+        if tx.get(ctrl).exists:
             return
         for uid,name in {**roster,'admin':'課程管理員'}.items():
             tx.create(db.collection('examUsers').document(uid),account(uid,name))
@@ -137,7 +172,7 @@ async def protect(request,call_next):
 
 @lru_cache
 def verify_roster():
-    records={d.id:d.to_dict()['name'] for d in database().collection('examUsers').select(['name']).stream()}
+    records={d.id:d.to_dict()['name'] for d in database().collection('examUsers').stream()}
     roster=json.loads(os.environ['EXAM_ROSTER'])
     return len(roster)==69 and 'admin' in records and all(records.get(k)==v for k,v in roster.items())
 
@@ -150,9 +185,7 @@ def ready(response: Response):
     except HTTPException:
         raise
     except Exception as exc:
-        import traceback
-        frames=[(Path(x.filename).name,x.name,x.lineno) for x in traceback.extract_tb(exc.__traceback__)]
-        return JSONResponse({'code':type(exc).__name__, 'cause':type(exc.__cause__).__name__, 'at':frames[-5:]},503)
+        return JSONResponse({'code':type(exc).__name__,'detail':'正在核對考試資料，請稍後再試。'},503)
     require(valid,'帳號核對未完成',503)
     return {'ready':True,'questions':len(BANK)}
 
@@ -174,7 +207,7 @@ def exam(f:Form, request:Request, response:Response):
     require(re.fullmatch(r'[a-zA-Z0-9_-]{1,32}',uid),'請重新登入',401)
     ref=users.document(uid)
     def session(tx):
-        u=ref.get(transaction=tx).to_dict()
+        u=tx.get(ref).to_dict()
         require(u and token and u['expires']>now and hmac.compare_digest(u['session'],digest(token)),
                 '登入已逾時，請重新登入',401)
         return u
@@ -190,7 +223,7 @@ def exam(f:Form, request:Request, response:Response):
     def transaction(tx):
         if action=='login':
             require(bool(f.password),'請輸入密碼')
-            u=ref.get(transaction=tx).to_dict()
+            u=tx.get(ref).to_dict()
             require(u and now>=u['until'],'帳號或密碼不正確，連續錯誤請稍後再試',401)
             ok=matches(f.password,u['password'])
             if uid=='admin' and u['initial']:
@@ -222,33 +255,32 @@ def exam(f:Form, request:Request, response:Response):
             require(admin,'限管理員',403)
             require(re.fullmatch('[a-zA-Z0-9_-]{1,32}',f.uid) and f.uid.lower()!='admin' and f.name.strip(),'請填寫有效帳號與姓名')
             target=users.document(f.uid)
-            require(not target.get(transaction=tx).exists,'帳號已存在',409)
+            require(not tx.get(target).exists,'帳號已存在',409)
             tx.create(target,account(f.uid,f.name.strip()))
             return {'created':True}
         if action=='class':
             require(admin,'限管理員',403)
-            return {'rows':[public(x.to_dict()) for x in users.stream(transaction=tx) if x.id!='admin']}
+            return {'rows':[public(x.to_dict()) for x in users.stream() if x.id!='admin']}
         if f.uid and f.uid!=uid:
             require(admin and re.fullmatch('[a-zA-Z0-9_-]{1,32}',f.uid),'無權查看',403)
         papers=users.document(f.uid or uid).collection('papers')
         if action=='history':
-            return {'rows':[summary(x.to_dict()) for x in papers.order_by('start',direction='DESCENDING').select(
-                ['paper','start','end','score','state','exits']).stream(transaction=tx)]}
+            return {'rows':[summary(x.to_dict()) for x in papers.order_by('start',direction='DESCENDING').stream()]}
         if action=='start':
             require(not admin,'請以學生身分應試',403)
             if u['active']:
-                return view(papers.document(u['active']).get(transaction=tx).to_dict())
+                return view(tx.get(papers.document(u['active'])).to_dict())
             for _ in range(10):
                 p=generate()
                 doc=papers.document(p['paper'])
-                if not doc.get(transaction=tx).exists:
+                if not tx.get(doc).exists:
                     tx.create(doc,p)
                     tx.update(ref,{'active':p['paper']})
                     return view(p)
             raise HTTPException(409,'請重新抽題')
         require(re.fullmatch('[a-f0-9]{64}',f.paper),'無效試卷')
         doc=papers.document(f.paper)
-        p=doc.get(transaction=tx).to_dict()
+        p=tx.get(doc).to_dict()
         require(p,'找不到試卷',404)
         if action=='review':
             require(admin or not u['active'],'作答中不可查閱歷史答案',409)
