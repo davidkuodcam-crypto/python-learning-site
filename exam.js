@@ -24,7 +24,37 @@ async function api(action,data={},keepalive=false){
 function run(fn){return async e=>{e?.preventDefault();const b=e?.currentTarget; if(b?.tagName==='BUTTON')b.disabled=true;
  try{error('');await fn(e)}catch(x){error(x.message)}finally{if(b)b.disabled=false}}}
 function click(id,fn){$(id).onclick=run(fn)}
-function show(html){app.innerHTML=html;scrollTo(0,0)}
+function show(html){
+ app.innerHTML=html;
+ for(const input of app.querySelectorAll('input[type=password]')){
+  const label=input.closest('label');
+  const name=label?.textContent.trim()||input.placeholder||'密碼';
+  const box=document.createElement('div'),button=document.createElement('button');
+  box.className='secret-field';
+  if(label){
+   input.id='secret-'+input.name;
+   label.htmlFor=input.id;
+   label.after(box);
+  }else input.before(box);
+  box.append(input,button);
+  button.type='button';button.className='reveal';
+  button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg>';
+  function reveal(on){
+   input.type=on?'text':'password';
+   const title=(on?'隱藏':'顯示')+name;
+   button.title=title;
+   button.setAttribute('aria-label',title);
+   button.setAttribute('aria-pressed',String(on));
+  }
+  reveal(false);
+  button.onmousedown=e=>e.preventDefault();
+  button.onclick=()=>reveal(input.type==='password');
+ }
+ scrollTo(0,0)
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)app.querySelectorAll('.reveal[aria-pressed=true]').forEach(b=>b.click())
+});
 const field=(label,name,type='text',extra='')=>'<label>'+label+'<input required name="'+name+'" type="'+type+'" '+extra+'></label>';
 function submitForm(fn){$('form').onsubmit=run(async e=>{let form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;try{await fn(Object.fromEntries(new FormData(form)))}finally{b.disabled=false}})}
 function login(){
@@ -49,14 +79,19 @@ async function dashboard(){
  show(accountBar()+'<section id="panel">讀取中…</section><div id="records"></div>');bindBar();
  if(me.uid==='admin')return classroom();
  $('panel').className='hero';
+ if(me.uid==='test')$('panel').insertAdjacentHTML('beforebegin','<p class="note">學生測試帳號・試卷會保留，成績不列入全班統計。</p>');
  $('panel').innerHTML='<small>MY EXAM　 /　 個人成績</small><h1>最高分　'+(me.best??'尚未交卷')+'</h1><p>已交卷 '+me.count+' 次　・　不限次數，保留最高分</p><p>每卷 50 題，不重複抽取同一組題目。考試時請留在本視窗，切換視窗會留下紀錄。</p><button class="gold" id="start">'+(me.active?'繼續未完成試卷':'隨機出題 →')+'</button>';
  click('start',async()=>{paper=await api('start');if(!me.active)broadcast('start');me.active=paper.paper;pos=Math.max(0,paper.answers.indexOf(-1));$('home').hidden=true;draw();if(document.hidden)away()});
  if(me.active){$('out').hidden=true;$('records').textContent='請繼續原試卷。交卷或放棄後才能登出及查看歷次答案。'}else if(!paper)await historyList(me)
 }
 function table(labels,rows){return '<div class="wrap"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
 async function classroom(){
- const {rows}=await api('class'),done=rows.filter(u=>u.count);
+ const {rows,practice}=await api('class'),done=rows.filter(u=>u.count);
  $('panel').innerHTML='<small>CLASS REPORT　 /　 全班成績</small><div class="row"><h1>全班最高分一覽</h1><button id="reload" class="soft">更新成績</button></div><p>共 '+rows.length+' 人　已交卷 '+done.length+' 人　未交卷 '+(rows.length-done.length)+' 人</p><details><summary>＋ 新增學生帳號</summary><form id="form">'+field('學號或帳號','uid','text','maxlength="32" pattern="[A-Za-z0-9_\\-]+"')+field('姓名','name','text','maxlength="50"')+'<p>使用班級預設密碼，首次登入須修改。</p><button type=submit>建立帳號</button></form></details><input placeholder="搜尋姓名或學號" aria-label="搜尋姓名或學號" id="search"><div id="roster"></div>';
+ if(practice){
+  $('panel').insertAdjacentHTML('beforeend','<div class="note row"><span>測試學生（test）・不列入全班統計</span><button type="button" class="soft" id="practice">查看測試試卷</button></div>');
+  click('practice',()=>historyList(practice))
+ }
  click('reload',dashboard);submitForm(async d=>{await api('create',d);await dashboard();$('search').value=d.uid;$('search').oninput()});
  $('search').oninput=()=>{let shown=rows.filter(u=>(u.uid+u.name).includes($('search').value.trim()));
  $('roster').innerHTML=table(['學號','姓名','最高分','交卷次數','狀態','試卷'],shown.map((u,i)=>'<tr><td>'+esc(u.uid)+'</td><td>'+esc(u.name)+'</td><td><b>'+(u.best??'—')+'</b></td><td>'+u.count+'</td><td>'+(u.active?'作答中':u.initial?'尚未啟用':u.count?'已交卷':'未交卷')+'</td><td><button id="r'+i+'">查看</button></td></tr>'));

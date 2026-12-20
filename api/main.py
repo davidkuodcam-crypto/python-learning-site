@@ -117,6 +117,23 @@ def initialize():
     atomic(db,seed)
     return True
 
+@lru_cache
+def ensure_test_student():
+    db=database()
+    ref=db.collection('examUsers').document('test')
+    def seed(tx):
+        current=tx.get(ref)
+        if current.exists:
+            return current.to_dict().get('practice') is True
+        password=os.getenv('EXAM_TEST_HASH')
+        require(password,'測試帳號尚未設定',503)
+        user=account('test','測試學生')
+        user.update(practice=True,password=password)
+        tx.create(ref,user)
+        return True
+    require(atomic(db,seed),'測試帳號名稱已使用',409)
+    return True
+
 class Form(BaseModel):
     action: str = Field(max_length=20)
     uid: str = Field('',max_length=32)
@@ -172,22 +189,28 @@ async def protect(request,call_next):
 
 @lru_cache
 def verify_roster():
-    records={d.id:d.to_dict()['name'] for d in database().collection('examUsers').stream()}
+    records={d.id:d.to_dict() for d in database().collection('examUsers').stream()}
+    test=records.get('test',{})
+    if not test.get('practice') or test.get('uid')!='test':
+        return False
+    if test.get('initial') and test.get('password')!=os.getenv('EXAM_TEST_HASH'):
+        return False
     roster=json.loads(os.environ['EXAM_ROSTER'])
-    return len(roster)==69 and 'admin' in records and all(records.get(k)==v for k,v in roster.items())
+    return len(roster)==69 and 'admin' in records and all(records.get(k,{}).get("name")==v for k,v in roster.items())
 
 @app.get('/api/main')
 def ready(response: Response):
     # No roster, secrets or student results are returned by this check.
     try:
         initialize()
+        ensure_test_student()
         valid=verify_roster()
     except HTTPException:
         raise
     except Exception as exc:
         return JSONResponse({'code':type(exc).__name__,'detail':'正在核對考試資料，請稍後再試。'},503)
     require(valid,'帳號核對未完成',503)
-    return {'ready':True,'questions':len(BANK)}
+    return {'ready':True,'questions':len(BANK),'practiceReady':True}
 
 @app.post('/api/main')
 @app.post('/')
@@ -204,6 +227,8 @@ def exam(f:Form, request:Request, response:Response):
     uid,_,token=cookie.partition('.')
     if action=='login':
         uid=f.uid.strip()
+        if uid=='test':
+            ensure_test_student()
     require(re.fullmatch(r'[a-zA-Z0-9_-]{1,32}',uid),'請重新登入',401)
     ref=users.document(uid)
     def session(tx):
@@ -253,14 +278,16 @@ def exam(f:Form, request:Request, response:Response):
         admin=uid=='admin'
         if action=='create':
             require(admin,'限管理員',403)
-            require(re.fullmatch('[a-zA-Z0-9_-]{1,32}',f.uid) and f.uid.lower()!='admin' and f.name.strip(),'請填寫有效帳號與姓名')
+            require(re.fullmatch('[a-zA-Z0-9_-]{1,32}',f.uid) and f.uid.lower() not in ('admin','test') and f.name.strip(),'請填寫有效帳號與姓名')
             target=users.document(f.uid)
             require(not tx.get(target).exists,'帳號已存在',409)
             tx.create(target,account(f.uid,f.name.strip()))
             return {'created':True}
         if action=='class':
             require(admin,'限管理員',403)
-            return {'rows':[public(x.to_dict()) for x in users.stream() if x.id!='admin']}
+            rows=[x.to_dict() for x in users.stream() if x.id!='admin']
+            return {'rows':[public(x) for x in rows if not x.get('practice')],
+                    'practice':next((public(x) for x in rows if x.get('practice')),None)}
         if f.uid and f.uid!=uid:
             require(admin and re.fullmatch('[a-zA-Z0-9_-]{1,32}',f.uid),'無權查看',403)
         papers=users.document(f.uid or uid).collection('papers')
