@@ -1,6 +1,18 @@
 'use strict';
 const $=s=>document.getElementById(s),app=$('app'),letter='ABCD';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const channel=window.BroadcastChannel?new BroadcastChannel('exam-state'):null;
+function broadcast(event){
+ channel?.postMessage(event);
+ try{localStorage.setItem('exam-event',event+'-'+Date.now())}catch{}
+}
+function sync(event){
+ if(event==='logout'){stop();login();return}
+ if(event==='login'||event==='start'||event==='end')location.reload()
+}
+if(channel)channel.onmessage=e=>sync(e.data);
+else addEventListener('storage',e=>{if(e.key==='exam-event'&&e.newValue)sync(e.newValue.split('-')[0])});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 let me,paper,pos=0,timer,warning,saving=Promise.resolve(),ending=false;
 function error(t){clearTimeout(warning);$('error').textContent=t;warning=setTimeout(()=>$('error').textContent='',7000)}
 async function api(action,data={},keepalive=false){
@@ -16,30 +28,30 @@ function show(html){app.innerHTML=html;scrollTo(0,0)}
 const field=(label,name,type='text',extra='')=>'<label>'+label+'<input required name="'+name+'" type="'+type+'" '+extra+'></label>';
 function submitForm(fn){$('form').onsubmit=run(async e=>{let form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;try{await fn(Object.fromEntries(new FormData(form)))}finally{b.disabled=false}})}
 function login(){
- me=null;$('user').textContent='';$('home').hidden=false;
- show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<details id="setup" hidden><summary>首次啟用管理員</summary><input name="setup" type="password" placeholder="一次性啟用碼" autocomplete="off"></details><button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">首次登入須變更密碼。忘記密碼請聯絡老師。</p></section></div>');
+ me=null;document.cookie='exam_lock=;Max-Age=0;Path=/;Secure';$('user').textContent='';$('home').hidden=false;
+ show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<details id="setup" hidden><summary>首次啟用管理員</summary><input name="setup" type="password" placeholder="一次性啟用碼" autocomplete="off"></details><button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">學生登入後，講義與練習題庫會鎖定至登出。首次登入須變更密碼。忘記密碼請聯絡老師。</p></section></div>');
  $('form').elements.uid.oninput=e=>$('setup').hidden=e.target.value.trim()!=='admin';
- submitForm(async d=>{me=await api('login',d);await dashboard()})
+ submitForm(async d=>{me=await api('login',d);broadcast('login');await dashboard()})
 }
 function accountBar(){
  $('user').textContent=me.name+'　'+me.uid;
  return '<div class="row" style="margin-bottom:20px"><button id="pass" class="soft">修改密碼</button><button class="soft" id="out">登出</button></div>'
 }
-function bindBar(){click('pass',password);click('out',async()=>{await api('logout');login()})}
+function bindBar(){click('pass',password);click('out',async()=>{await api('logout');broadcast('logout');login()})}
 function password(){
  show(accountBar()+'<section style="max-width:490px;margin:auto"><h2>'+(me.initial?'首次登入，請先變更密碼':'修改密碼')+'</h2><p>至少 8 個字元，最多 72 個 UTF-8 位元組。</p><form id="form">'+field('目前密碼','password','password','autocomplete="current-password"')+field('新密碼','new','password','autocomplete="new-password" minlength="8"')+field('再次輸入新密碼','again','password','autocomplete="new-password"')+'<div class="row"><button type=submit>儲存新密碼</button><button type=button class="soft" id="back">返回</button></div></form></section>');
  bindBar();$('back').hidden=me.initial;click('back',dashboard);
  submitForm(async d=>{if(d.new!==d.again)throw Error('兩次密碼輸入不同');me=await api('password',{password:d.password,new:d.new});await dashboard()})
 }
 async function dashboard(){
- $('home').hidden=false;$('user').textContent=me.name+'　'+me.uid;
+ $('home').hidden=me.uid!=='admin';$('user').textContent=me.name+'　'+me.uid;
  if(me.initial)return password();
  show(accountBar()+'<section id="panel">讀取中…</section><div id="records"></div>');bindBar();
  if(me.uid==='admin')return classroom();
  $('panel').className='hero';
  $('panel').innerHTML='<small>MY EXAM　 /　 個人成績</small><h1>最高分　'+(me.best??'尚未交卷')+'</h1><p>已交卷 '+me.count+' 次　・　不限次數，保留最高分</p><p>每卷 50 題，不重複抽取同一組題目。考試時請留在本視窗，切換視窗會留下紀錄。</p><button class="gold" id="start">'+(me.active?'繼續未完成試卷':'隨機出題 →')+'</button>';
- click('start',async()=>{paper=await api('start');me.active=paper.paper;pos=Math.max(0,paper.answers.indexOf(-1));$('home').hidden=true;draw();if(document.hidden)away()});
- if(!paper)await historyList(me)
+ click('start',async()=>{paper=await api('start');if(!me.active)broadcast('start');me.active=paper.paper;pos=Math.max(0,paper.answers.indexOf(-1));$('home').hidden=true;draw();if(document.hidden)away()});
+ if(me.active){$('out').hidden=true;$('records').textContent='請繼續原試卷。交卷或放棄後才能登出及查看歷次答案。'}else if(!paper)await historyList(me)
 }
 function table(labels,rows){return '<div class="wrap"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
 async function classroom(){
@@ -77,7 +89,7 @@ function save(){
  saving=saving.then(()=>api('save',data,true)).then(()=>{if($('saved')&&paper&&String(paper.answers)===String(data.answers))$('saved').textContent='已自動儲存'}).catch(()=>error('暫存失敗，請確認網路並留在此頁。'))
 }
 function stop(){
- clearTimeout(timer);paper=null;ending=false;$('leave').close();document.body.classList.remove('lock');$('home').hidden=false
+ clearTimeout(timer);paper=null;ending=false;$('leave').close();document.body.classList.remove('lock');$('home').hidden=me?.uid!=='admin'
 }
 async function finish(drop=false){
  if(!paper||ending)return;
@@ -87,7 +99,7 @@ async function finish(drop=false){
  if(!drop&&!confirm((blank?'尚有 '+blank+' 題未答，未答不計分。':'已完成 50 題。')+'確定交卷？交卷後不能重答。'))return;
  clearTimeout(timer);app.inert=true;await saving;
  const p=await api(drop?'abandon':'submit',payload());
- stop();me.active='';
+ stop();broadcast('end');me.active='';
  if(drop)return await dashboard();
  me.best=Math.max(me.best??0,p.score);me.count++;review(p,me)
  }catch(e){$('leave').close();document.body.classList.remove('lock');throw e}
@@ -106,4 +118,4 @@ function review(p,u){
  p.questions.map((q,i)=>{let k=p.key?.[i],a=p.answers[i];return '<article>'+question(q,i,a,k)+'<div class="note"><b>作答 '+(letter[a]??'未答')+(k?'　正解 '+letter[k.correct]+'　'+(a===k.correct?'✓ 2 分':'0 分'):'')+'</b>'+(k?'<p>'+esc(k.why)+'</p>':'')+'</div></article>'}).join('')+'<button id="bottom">返回</button>');
  click('back',async()=>{await dashboard();if(me.uid==='admin')await historyList(u)});click('bottom',()=>$('back').click())
 }
-run(async()=>{try{me=await api('me');await dashboard()}catch(e){if(!me)login();if(!e.message.includes('重新登入'))throw e}})()
+run(async()=>{try{me=await api('me');await dashboard()}catch(e){if(!me&&!e.message.includes('重新登入')){show('<section>暫時無法確認登入狀態，請重新整理。</section>');throw e}}})()

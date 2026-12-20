@@ -1,1 +1,133 @@
-{"functions":{"api/main.py":{"includeFiles":"final.html"}},"headers":[{"source":"/exam.html","headers":[{"key":"Cache-Control","value":"no-store"},{"key":"X-Frame-Options","value":"DENY"},{"key":"Content-Security-Policy","value":"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}]}]}
+{
+  "functions": {
+    "api/main.py": {
+      "includeFiles": "final.html"
+    }
+  },
+  "headers": [
+    {
+      "source": "/exam.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/final.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/study-guard.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/exam.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/exam.html",
+      "permanent": false,
+      "has": [
+        {
+          "type": "cookie",
+          "key": "exam_lock",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "destination": "/exam.html",
+      "permanent": false,
+      "has": [
+        {
+          "type": "cookie",
+          "key": "exam_lock",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "source": "/final.html",
+      "destination": "/exam.html",
+      "permanent": false,
+      "has": [
+        {
+          "type": "cookie",
+          "key": "exam_lock",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "source": "/index",
+      "destination": "/exam.html",
+      "permanent": false,
+      "has": [
+        {
+          "type": "cookie",
+          "key": "exam_lock",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "source": "/final",
+      "destination": "/exam.html",
+      "permanent": false,
+      "has": [
+        {
+          "type": "cookie",
+          "key": "exam_lock",
+          "value": "1"
+        }
+      ]
+    }
+  ]
+}

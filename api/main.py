@@ -148,6 +148,10 @@ def exam(f:Form, request:Request, response:Response):
         fresh=secrets.token_urlsafe(32)
         tx.update(ref,dict(session=digest(fresh),expires=now+TTL,failures=0,until=0))
         response.set_cookie('exam',uid+'.'+fresh,max_age=TTL,httponly=True,secure=True,samesite='strict',path='/api')
+        if uid!='admin':
+            response.set_cookie('exam_lock','1',max_age=TTL,secure=True,samesite='lax',path='/')
+        else:
+            response.delete_cookie('exam_lock',path='/')
         return public(u)
     def transaction(tx):
         if action=='login':
@@ -166,6 +170,8 @@ def exam(f:Form, request:Request, response:Response):
         if action=='me':
             return public(u)
         if action=='logout':
+            require(not u['active'],'請先交卷或放棄本次考試，才能登出',409)
+            response.delete_cookie('exam_lock',path='/')
             tx.update(ref,dict(session='',expires=0))
             response.delete_cookie('exam',path='/api')
             return {}
@@ -211,6 +217,7 @@ def exam(f:Form, request:Request, response:Response):
         p=doc.get(transaction=tx).to_dict()
         require(p,'找不到試卷',404)
         if action=='review':
+            require(admin or not u['active'],'作答中不可查閱歷史答案',409)
             require(admin or p['state']!='active','請繼續作答',409)
             return view(p)
         require(not admin and u['active']==f.paper and p['state']=='active','此試卷已結束，無法重交',409)
