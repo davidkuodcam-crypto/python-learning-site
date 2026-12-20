@@ -6,7 +6,8 @@ from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from google.cloud import firestore
-from google.oauth2 import service_account
+from google.auth.credentials import Credentials
+import datetime, requests
 from google.api_core.exceptions import GoogleAPICallError
 from pydantic import BaseModel, Field, StrictInt
 
@@ -31,14 +32,39 @@ def hashed(pw, salt=None):
 def matches(pw, value):
     return hmac.compare_digest(hashed(pw, value.split(':')[0]), value)
 
+PROJECT = 'wenzao-python-exam'
+
+class ExamIdentity(Credentials):
+    """Only the backend uses this identity. Firestore rules also check its UID."""
+    def refresh(self, request):
+        config=json.loads(os.environ['EXAM_FIREBASE_AUTH'])
+        payload=dict(email=config['email'],password=config['password'],returnSecureToken=True)
+        for action in ['signInWithPassword','signUp','signInWithPassword']:
+            try:
+                r=requests.post('https://identitytoolkit.googleapis.com/v1/accounts:'+action,
+                                params={'key':config['key']},json=payload,timeout=10)
+                obj=r.json()
+            except (requests.RequestException, ValueError):
+                raise HTTPException(503,'驗證服務暫時無法連線') from None
+            if r.ok:
+                if os.getenv('EXAM_BACKEND_UID'):
+                    require(obj['localId']==os.environ['EXAM_BACKEND_UID'],'資料庫身分不符',503)
+                self.token=obj['idToken']
+                self.expiry=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)+datetime.timedelta(seconds=int(obj['expiresIn'])-120)
+                return
+            msg=obj.get('error',{}).get('message','')
+            if os.getenv('EXAM_BACKEND_UID') or msg not in ('INVALID_LOGIN_CREDENTIALS','EMAIL_NOT_FOUND','EMAIL_EXISTS'):
+                break
+        raise HTTPException(503,'考試後端帳號驗證失敗')
+
 @lru_cache
 def database():
-    key = os.getenv('FIREBASE_SERVICE_ACCOUNT')
-    require(key and os.getenv('EXAM_DEFAULT_HASH') and os.getenv('EXAM_SETUP_HASH'),
+    require(all(os.getenv(k) for k in ('EXAM_FIREBASE_AUTH','EXAM_DEFAULT_HASH','EXAM_SETUP_HASH')),
             '考試資料庫尚未連線，請先使用講義題庫練習。',503)
-    creds = service_account.Credentials.from_service_account_info(json.loads(key))
-    require(creds.project_id=='wenzao-python-exam','考試資料庫專案不符',503)
-    return firestore.Client(project=creds.project_id, credentials=creds)
+    creds=ExamIdentity()
+    creds.refresh(None)
+    require(os.getenv('EXAM_BACKEND_UID'),'後端身分已建立，正在設定資料庫權限。',503)
+    return firestore.Client(project=PROJECT,credentials=creds)
 
 def atomic(db, fn):
     return firestore.transactional(fn)(db.transaction())
@@ -118,16 +144,25 @@ async def protect(request,call_next):
     response.headers['Cache-Control']='private, no-store'
     return response
 
+@lru_cache
+def verify_roster():
+    records={d.id:d.to_dict()['name'] for d in database().collection('examUsers').select(['name']).stream()}
+    roster=json.loads(os.environ['EXAM_ROSTER'])
+    return len(roster)==69 and 'admin' in records and all(records.get(k)==v for k,v in roster.items())
+
 @app.get('/api/main')
 def ready(response: Response):
     # No roster, secrets or student results are returned by this check.
     initialize()
+    require(verify_roster(),'帳號核對未完成',503)
     return {'ready':True,'questions':len(BANK)}
 
 @app.post('/api/main')
 @app.post('/')
 def exam(f:Form, request:Request, response:Response):
     require(request.headers.get('x-exam')=='1','請從考試入口操作',403)
+    if f.action=='me' and not request.cookies.get('exam'):
+        raise HTTPException(401,'請重新登入')
     db=database()
     initialize()
     users=db.collection('examUsers')
