@@ -1,0 +1,1 @@
+{"functions":{"api/main.py":{"includeFiles":"final.html"}},"headers":[{"source":"/exam.html","headers":[{"key":"Cache-Control","value":"no-store"},{"key":"X-Frame-Options","value":"DENY"},{"key":"Content-Security-Policy","value":"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}]}]}

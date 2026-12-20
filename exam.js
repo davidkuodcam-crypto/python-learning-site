@@ -1,0 +1,108 @@
+'use strict';
+const $=s=>document.getElementById(s),app=$('app'),letter='ABCD';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let me,paper,pos=0,timer,warning,saving=Promise.resolve(),ending=false;
+function error(t){clearTimeout(warning);$('error').textContent=t;warning=setTimeout(()=>$('error').textContent='',7000)}
+async function api(action,data={},keepalive=false){
+ const r=await fetch('/api/main',{method:'POST',headers:{'Content-Type':'application/json','X-Exam':'1'},body:JSON.stringify({action,...data}),keepalive});
+ const v=await r.json().catch(()=>({detail:'考試服務暫時無法連線'}));
+ if(!r.ok){if(r.status===401&&action!=='login'){stop();login()}throw Error(v.detail||'連線失敗，請重試')}
+ return v
+}
+function run(fn){return async e=>{e?.preventDefault();const b=e?.currentTarget; if(b?.tagName==='BUTTON')b.disabled=true;
+ try{error('');await fn(e)}catch(x){error(x.message)}finally{if(b)b.disabled=false}}}
+function click(id,fn){$(id).onclick=run(fn)}
+function show(html){app.innerHTML=html;scrollTo(0,0)}
+const field=(label,name,type='text',extra='')=>'<label>'+label+'<input required name="'+name+'" type="'+type+'" '+extra+'></label>';
+function submitForm(fn){$('form').onsubmit=run(async e=>{let form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;try{await fn(Object.fromEntries(new FormData(form)))}finally{b.disabled=false}})}
+function login(){
+ me=null;$('user').textContent='';$('home').hidden=false;
+ show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<details id="setup" hidden><summary>首次啟用管理員</summary><input name="setup" type="password" placeholder="一次性啟用碼" autocomplete="off"></details><button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">首次登入須變更密碼。忘記密碼請聯絡老師。</p></section></div>');
+ $('form').elements.uid.oninput=e=>$('setup').hidden=e.target.value.trim()!=='admin';
+ submitForm(async d=>{me=await api('login',d);await dashboard()})
+}
+function accountBar(){
+ $('user').textContent=me.name+'　'+me.uid;
+ return '<div class="row" style="margin-bottom:20px"><button id="pass" class="soft">修改密碼</button><button class="soft" id="out">登出</button></div>'
+}
+function bindBar(){click('pass',password);click('out',async()=>{await api('logout');login()})}
+function password(){
+ show(accountBar()+'<section style="max-width:490px;margin:auto"><h2>'+(me.initial?'首次登入，請先變更密碼':'修改密碼')+'</h2><p>至少 8 個字元，最多 72 個 UTF-8 位元組。</p><form id="form">'+field('目前密碼','password','password','autocomplete="current-password"')+field('新密碼','new','password','autocomplete="new-password" minlength="8"')+field('再次輸入新密碼','again','password','autocomplete="new-password"')+'<div class="row"><button type=submit>儲存新密碼</button><button type=button class="soft" id="back">返回</button></div></form></section>');
+ bindBar();$('back').hidden=me.initial;click('back',dashboard);
+ submitForm(async d=>{if(d.new!==d.again)throw Error('兩次密碼輸入不同');me=await api('password',{password:d.password,new:d.new});await dashboard()})
+}
+async function dashboard(){
+ $('home').hidden=false;$('user').textContent=me.name+'　'+me.uid;
+ if(me.initial)return password();
+ show(accountBar()+'<section id="panel">讀取中…</section><div id="records"></div>');bindBar();
+ if(me.uid==='admin')return classroom();
+ $('panel').className='hero';
+ $('panel').innerHTML='<small>MY EXAM　 /　 個人成績</small><h1>最高分　'+(me.best??'尚未交卷')+'</h1><p>已交卷 '+me.count+' 次　・　不限次數，保留最高分</p><p>每卷 50 題，不重複抽取同一組題目。考試時請留在本視窗，切換視窗會留下紀錄。</p><button class="gold" id="start">'+(me.active?'繼續未完成試卷':'隨機出題 →')+'</button>';
+ click('start',async()=>{paper=await api('start');me.active=paper.paper;pos=Math.max(0,paper.answers.indexOf(-1));$('home').hidden=true;draw();if(document.hidden)away()});
+ await historyList(me)
+}
+function table(labels,rows){return '<div class="wrap"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+async function classroom(){
+ const {rows}=await api('class'),done=rows.filter(u=>u.count);
+ $('panel').innerHTML='<small>CLASS REPORT　 /　 全班成績</small><div class="row"><h1>全班最高分一覽</h1><button id="reload" class="soft">更新成績</button></div><p>共 '+rows.length+' 人　已交卷 '+done.length+' 人　未交卷 '+(rows.length-done.length)+' 人</p><details><summary>＋ 新增學生帳號</summary><form id="form">'+field('學號或帳號','uid','text','maxlength="32" pattern="[A-Za-z0-9_\\-]+"')+field('姓名','name','text','maxlength="50"')+'<p>使用班級預設密碼，首次登入須修改。</p><button type=submit>建立帳號</button></form></details><input placeholder="搜尋姓名或學號" aria-label="搜尋姓名或學號" id="search"><div id="roster"></div>';
+ click('reload',dashboard);submitForm(async d=>{await api('create',d);await dashboard();$('search').value=d.uid;$('search').oninput()});
+ $('search').oninput=()=>{let shown=rows.filter(u=>(u.uid+u.name).includes($('search').value.trim()));
+ $('roster').innerHTML=table(['學號','姓名','最高分','交卷次數','狀態','試卷'],shown.map((u,i)=>'<tr><td>'+esc(u.uid)+'</td><td>'+esc(u.name)+'</td><td><b>'+(u.best??'—')+'</b></td><td>'+u.count+'</td><td>'+(u.active?'作答中':u.initial?'尚未啟用':u.count?'已交卷':'未交卷')+'</td><td><button id="r'+i+'">查看</button></td></tr>'));
+ shown.forEach((u,i)=>click('r'+i,()=>historyList(u)))};
+ $('search').oninput()
+}
+async function historyList(u){
+ const {rows}=await api('history',{uid:u.uid});
+ $('records').innerHTML='<section><h2>'+esc(u.name)+' 的試卷紀錄</h2>'+(rows.length?table(['開始時間（臺灣）','狀態','得分','離開次數','結果'],rows.map((p,i)=>'<tr><td>'+new Date(p.start*1000).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+'</td><td>'+({submitted:'已交卷',active:'作答中',abandoned:'已放棄'})[p.state]+'</td><td>'+(p.score??'—')+'</td><td>'+p.exits+'</td><td><button id="h'+i+'">查看</button></td></tr>')):'尚無試卷紀錄。')+'</section>';
+ rows.forEach((p,i)=>click('h'+i,async()=>{if(p.state==='active'&&me.uid!=='admin')return $('start').click();review(await api('review',{uid:u.uid,paper:p.paper}),u)}));
+ if(me.uid==='admin')$('records').scrollIntoView()
+}
+function question(q,i,a,k){
+ let [title,...code]=q.title.split('\n');
+ return '<small>QUESTION　 /　'+(i+1)+' OF 50</small><h2 style="margin-top:10px;white-space:pre-wrap">'+esc(title)+'</h2>'+(code.length?'<pre>'+esc(code.join('\n'))+'</pre>':'')+
+ q.options.map((o,j)=>{const tag=paper?'button':'div';return '<'+tag+' class="opt '+(k?.correct===j?'good':a===j?(k?'bad':'picked'):'')+'" data-j="'+j+'" '+(paper?'aria-pressed="'+(a===j)+'"':'')+'><b>'+letter[j]+'</b><span>'+esc(o)+'</span></'+tag+'>'}).join('')
+}
+function draw(){
+ const n=paper.answers.filter(x=>x>=0).length;
+ show('<div class="row"><b>已答 '+n+' / 50　・　剩餘 '+(50-n)+' 題</b><span id="saved" class="muted"></span><button id="end">交卷</button></div><progress value="'+n+'" max="50"></progress><article>'+question(paper.questions[pos],pos,paper.answers[pos])+'<div class="row"><button id="prev" class="soft">← 上一題</button><button id="next">'+(pos===49?'確認交卷':'下一題 →')+'</button></div></article><section><h2>答題卡</h2><div class="map">'+paper.answers.map((a,i)=>'<button class="'+(a<0?'soft ':'')+(pos===i?' here':'')+'" id="q'+i+'">'+(i+1)+'</button>').join('')+'</div></section>');
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ending)return;paper.answers[pos]=+b.dataset.j;draw();$('saved').textContent='等待儲存…';clearTimeout(timer);timer=setTimeout(save,1400)});
+ paper.answers.forEach((_,i)=>click('q'+i,()=>{pos=i;draw()}));
+ $('prev').disabled=!pos;click('prev',()=>{pos--;draw()});click('next',()=>{if(pos===49)return finish();pos++;draw()});click('end',()=>finish())
+}
+function payload(){return {paper:paper.paper,answers:[...paper.answers],exits:paper.exits}}
+function save(){
+ if(!paper||ending)return;
+ const data=payload();
+ saving=saving.then(()=>api('save',data,true)).then(()=>{if($('saved')&&paper&&String(paper.answers)===String(data.answers))$('saved').textContent='已自動儲存'}).catch(()=>error('暫存失敗，請確認網路並留在此頁。'))
+}
+function stop(){
+ clearTimeout(timer);paper=null;ending=false;$('leave').close();document.body.classList.remove('lock');$('home').hidden=false
+}
+async function finish(drop=false){
+ if(!paper||ending)return;
+ ending=true;
+ try{
+ const blank=paper.answers.filter(x=>x<0).length;
+ if(!drop&&!confirm((blank?'尚有 '+blank+' 題未答，未答不計分。':'已完成 50 題。')+'確定交卷？交卷後不能重答。'))return;
+ clearTimeout(timer);app.inert=true;await saving;
+ const p=await api(drop?'abandon':'submit',payload());
+ stop();me.active='';
+ if(drop)return await dashboard();
+ me.best=Math.max(me.best??0,p.score);me.count++;review(p,me)
+ }catch(e){$('leave').close();document.body.classList.remove('lock');throw e}
+ finally{ending=false;app.inert=false}
+}
+function away(){
+ if(!paper||ending||$('leave').open)return;
+ paper.exits++;document.body.classList.add('lock');$('leave').showModal();clearTimeout(timer);save()
+}
+$('leave').oncancel=e=>e.preventDefault();
+click('stay',()=>{$('leave').close();document.body.classList.remove('lock')});click('quit',()=>finish(true));
+window.addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
+window.addEventListener('beforeunload',e=>{if(paper&&!ending){e.preventDefault();e.returnValue=true}});
+function review(p,u){
+ show('<section class="hero"><small>'+esc(u.name)+'　 /　 '+esc(u.uid)+'</small><h1>'+(p.score==null?(p.state==='active'?'作答中':'已放棄'):p.score+' 分　・　答對 '+p.score/2+' / 50 題')+'</h1><p>離開視窗 '+p.exits+' 次　・　試卷 '+p.paper.slice(0,8)+'</p><button class="gold" id="back">返回'+(me.uid==='admin'?'成績管理':'考試首頁')+'</button></section>'+
+ p.questions.map((q,i)=>{let k=p.key?.[i],a=p.answers[i];return '<article>'+question(q,i,a,k)+'<div class="note"><b>作答 '+(letter[a]??'未答')+(k?'　正解 '+letter[k.correct]+'　'+(a===k.correct?'✓ 2 分':'0 分'):'')+'</b>'+(k?'<p>'+esc(k.why)+'</p>':'')+'</div></article>'}).join('')+'<button id="bottom">返回</button>');
+ click('back',async()=>{await dashboard();if(me.uid==='admin')await historyList(u)});click('bottom',()=>$('back').click())
+}
+run(async()=>{try{me=await api('me');await dashboard()}catch(e){if(!me)login();if(!e.message.includes('重新登入'))throw e}})()
