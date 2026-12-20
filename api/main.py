@@ -37,6 +37,7 @@ def database():
     require(key and os.getenv('EXAM_DEFAULT_HASH') and os.getenv('EXAM_SETUP_HASH'),
             '考試資料庫尚未連線，請先使用講義題庫練習。',503)
     creds = service_account.Credentials.from_service_account_info(json.loads(key))
+    require(creds.project_id=='wenzao-python-exam','考試資料庫專案不符',503)
     return firestore.Client(project=creds.project_id, credentials=creds)
 
 def atomic(db, fn):
@@ -110,6 +111,12 @@ async def protect(request,call_next):
     response.headers['Cache-Control']='private, no-store'
     return response
 
+@app.get('/api/main')
+def ready(response: Response):
+    # No roster, secrets or student results are returned by this check.
+    initialize()
+    return {'ready':True,'questions':len(BANK)}
+
 @app.post('/api/main')
 @app.post('/')
 def exam(f:Form, request:Request, response:Response):
@@ -137,6 +144,7 @@ def exam(f:Form, request:Request, response:Response):
         return public(u)
     def transaction(tx):
         if action=='login':
+            require(bool(f.password),'請輸入密碼')
             u=ref.get(transaction=tx).to_dict()
             require(u and now>=u['until'],'帳號或密碼不正確，連續錯誤請稍後再試',401)
             ok=matches(f.password,u['password'])
