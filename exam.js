@@ -59,7 +59,7 @@ const field=(label,name,type='text',extra='')=>'<label>'+label+'<input required 
 function submitForm(fn){$('form').onsubmit=run(async e=>{let form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;try{await fn(Object.fromEntries(new FormData(form)))}finally{b.disabled=false}})}
 function login(){
  me=null;document.cookie='exam_lock=;Max-Age=0;Path=/;Secure';$('user').textContent='';$('home').hidden=false;
- show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<details id="setup" hidden><summary>首次啟用管理員</summary><input name="setup" type="password" placeholder="一次性啟用碼" autocomplete="off"></details><button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">學生登入後，講義與練習題庫會鎖定至登出。首次登入須變更密碼。忘記密碼請聯絡老師。</p></section></div>');
+ show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<details id="setup" hidden><summary>首次啟用管理員</summary><input name="setup" type="password" placeholder="一次性啟用碼" autocomplete="off"></details><button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">學生登入後，講義與練習題庫會鎖定至登出。學生可直接開始考試，需要時可自行修改密碼。忘記密碼請聯絡老師。</p></section></div>');
  $('form').elements.uid.oninput=e=>$('setup').hidden=e.target.value.trim()!=='admin';
  submitForm(async d=>{me=await api('login',d);broadcast('login');await dashboard()})
 }
@@ -87,14 +87,14 @@ async function dashboard(){
 function table(labels,rows){return '<div class="wrap"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
 async function classroom(){
  const {rows,practice}=await api('class'),done=rows.filter(u=>u.count);
- $('panel').innerHTML='<small>CLASS REPORT　 /　 全班成績</small><div class="row"><h1>全班最高分一覽</h1><button id="reload" class="soft">更新成績</button></div><p>共 '+rows.length+' 人　已交卷 '+done.length+' 人　未交卷 '+(rows.length-done.length)+' 人</p><details><summary>＋ 新增學生帳號</summary><form id="form">'+field('學號或帳號','uid','text','maxlength="32" pattern="[A-Za-z0-9_\\-]+"')+field('姓名','name','text','maxlength="50"')+'<p>使用班級預設密碼，首次登入須修改。</p><button type=submit>建立帳號</button></form></details><input placeholder="搜尋姓名或學號" aria-label="搜尋姓名或學號" id="search"><div id="roster"></div>';
+ $('panel').innerHTML='<small>CLASS REPORT　 /　 全班成績</small><div class="row"><h1>全班最高分一覽</h1><button id="reload" class="soft">更新成績</button></div><p>共 '+rows.length+' 人　已交卷 '+done.length+' 人　未交卷 '+(rows.length-done.length)+' 人</p><details><summary>＋ 新增學生帳號</summary><form id="form">'+field('學號或帳號','uid','text','maxlength="32" pattern="[A-Za-z0-9_\\-]+"')+field('姓名','name','text','maxlength="50"')+'<p>使用班級預設密碼，登入後可自行修改。</p><button type=submit>建立帳號</button></form></details><input placeholder="搜尋姓名或學號" aria-label="搜尋姓名或學號" id="search"><div id="roster"></div>';
  if(practice){
   $('panel').insertAdjacentHTML('beforeend','<div class="note row"><span>測試學生（test）・不列入全班統計</span><button type="button" class="soft" id="practice">查看測試試卷</button></div>');
   click('practice',()=>historyList(practice))
  }
  click('reload',dashboard);submitForm(async d=>{await api('create',d);await dashboard();$('search').value=d.uid;$('search').oninput()});
  $('search').oninput=()=>{let shown=rows.filter(u=>(u.uid+u.name).includes($('search').value.trim()));
- $('roster').innerHTML=table(['學號','姓名','最高分','交卷次數','狀態','試卷'],shown.map((u,i)=>'<tr><td>'+esc(u.uid)+'</td><td>'+esc(u.name)+'</td><td><b>'+(u.best??'—')+'</b></td><td>'+u.count+'</td><td>'+(u.active?'作答中':u.initial?'尚未啟用':u.count?'已交卷':'未交卷')+'</td><td><button id="r'+i+'">查看</button></td></tr>'));
+ $('roster').innerHTML=table(['學號','姓名','最高分','交卷次數','狀態','試卷'],shown.map((u,i)=>'<tr><td>'+esc(u.uid)+'</td><td>'+esc(u.name)+'</td><td><b>'+(u.best??'—')+'</b></td><td>'+u.count+'</td><td>'+(u.active?'作答中':u.count?'已交卷':'未交卷')+'</td><td><button id="r'+i+'">查看</button></td></tr>'));
  shown.forEach((u,i)=>click('r'+i,()=>historyList(u)))};
  $('search').oninput()
 }

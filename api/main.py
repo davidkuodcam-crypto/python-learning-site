@@ -95,8 +95,14 @@ class Changes:
             batch.update(ref,v,option=self.db.write_option(last_update_time=prior))
         batch.commit()
 
+def login_hash(u):
+    # Existing student accounts use the current class default only until they opt out.
+    if u['uid']!='admin' and u['initial']:
+        return os.environ['EXAM_STUDENT_HASH']
+    return u['password']
+
 def account(uid, name):
-    return dict(uid=uid, name=name, initial=True, password=os.environ['EXAM_DEFAULT_HASH'],
+    return dict(uid=uid, name=name, initial=True, password=os.environ['EXAM_DEFAULT_HASH' if uid=='admin' else 'EXAM_STUDENT_HASH'],
                 best=None, count=0, active='', failures=0, until=0, session='', expires=0)
 
 @lru_cache
@@ -125,10 +131,8 @@ def ensure_test_student():
         current=tx.get(ref)
         if current.exists:
             return current.to_dict().get('practice') is True
-        password=os.getenv('EXAM_TEST_HASH')
-        require(password,'測試帳號尚未設定',503)
         user=account('test','測試學生')
-        user.update(practice=True,password=password)
+        user.update(practice=True)
         tx.create(ref,user)
         return True
     require(atomic(db,seed),'測試帳號名稱已使用',409)
@@ -146,7 +150,7 @@ class Form(BaseModel):
     exits: StrictInt = Field(0,ge=0,le=1000000)
 
 def public(u):
-    return {k:u[k] for k in ('uid','name','best','count','initial','active')}
+    return {**{k:u[k] for k in ('uid','name','best','count','active')}, 'initial':u['uid']=='admin' and u['initial']}
 
 def summary(p):
     return {k:p[k] for k in ('paper','start','end','score','state','exits')}
@@ -193,7 +197,7 @@ def verify_roster():
     test=records.get('test',{})
     if not test.get('practice') or test.get('uid')!='test':
         return False
-    if test.get('initial') and test.get('password')!=os.getenv('EXAM_TEST_HASH'):
+    if not os.getenv('EXAM_STUDENT_HASH') or any(login_hash(row)!=os.environ['EXAM_STUDENT_HASH'] for row in records.values() if row['uid']!='admin' and row['initial']):
         return False
     roster=json.loads(os.environ['EXAM_ROSTER'])
     return len(roster)==69 and 'admin' in records and all(records.get(k,{}).get("name")==v for k,v in roster.items())
@@ -250,13 +254,15 @@ def exam(f:Form, request:Request, response:Response):
             require(bool(f.password),'請輸入密碼')
             u=tx.get(ref).to_dict()
             require(u and now>=u['until'],'帳號或密碼不正確，連續錯誤請稍後再試',401)
-            ok=matches(f.password,u['password'])
+            ok=matches(f.password,login_hash(u))
             if uid=='admin' and u['initial']:
                 ok=ok and hmac.compare_digest(digest(f.setup),os.environ['EXAM_SETUP_HASH'])
             if not ok:
                 n=u['failures']+1
                 tx.update(ref,dict(failures=n%5,until=now+300 if n>=5 else 0))
                 return None
+            if uid!='admin' and u['initial'] and u['password']!=login_hash(u):
+                tx.update(ref,dict(password=login_hash(u)))
             return rotate(tx,u)
         u=session(tx)
         if action=='me':
@@ -268,13 +274,13 @@ def exam(f:Form, request:Request, response:Response):
             response.delete_cookie('exam',path='/api')
             return {}
         if action=='password':
-            require(matches(f.password,u['password']),'原密碼錯誤')
+            require(matches(f.password,login_hash(u)),'原密碼錯誤')
             require(len(f.new.strip())>=8 and len(f.new.encode())<=72 and f.new!=f.password
-                    and not matches(f.new,os.environ['EXAM_DEFAULT_HASH']),'請使用不同於原密碼及預設密碼的新密碼，至少 8 字，最多 72 位元組')
+                    and not matches(f.new,os.environ['EXAM_DEFAULT_HASH' if uid=='admin' else 'EXAM_STUDENT_HASH']),'請使用不同於原密碼及預設密碼的新密碼，至少 8 字，最多 72 位元組')
             u['initial']=False
             tx.update(ref,dict(password=hashed(f.new),initial=False))
             return rotate(tx,u)
-        require(not u['initial'],'請先變更密碼',403)
+        require(uid!='admin' or not u['initial'],'請先變更密碼',403)
         admin=uid=='admin'
         if action=='create':
             require(admin,'限管理員',403)
