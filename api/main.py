@@ -87,14 +87,21 @@ def view(p):
             'key':p['key'] if p['state']!='active' else None}
 
 def generate():
-    ids=rng.sample(range(200),50)
+    # Keep the 200 source entries, treating reordered identical options as one item.
+    unique={}
+    for i in rng.sample(range(len(BANK)),len(BANK)):
+        t,opts,_,_=BANK[i]
+        unique.setdefault((t,tuple(sorted(opts))),i)
+        if len(unique)==50:
+            break
+    ids=list(unique.values())
     questions,key=[],[]
     for i in ids:
         title,opts,a,why=BANK[i]
         order=rng.sample(range(4),4)
         questions.append(dict(title=title,options=[opts[j] for j in order]))
         key.append(dict(correct=order.index(a),why=why))
-    return dict(paper=digest(','.join(map(str,sorted(ids)))),questions=questions,key=key,
+    return dict(paper=digest(json.dumps(sorted(unique),ensure_ascii=False)),questions=questions,key=key,
                 answers=[-1]*50,state='active',start=int(time.time()),end=None,score=None,exits=0)
 
 @app.exception_handler(RequestValidationError)
