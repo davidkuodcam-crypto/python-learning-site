@@ -59,8 +59,7 @@ const field=(label,name,type='text',extra='')=>'<label>'+label+'<input required 
 function submitForm(fn){$('form').onsubmit=run(async e=>{let form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;try{await fn(Object.fromEntries(new FormData(form)))}finally{b.disabled=false}})}
 function login(){
  me=null;document.cookie='exam_lock=;Max-Age=0;Path=/;Secure';$('user').textContent='';$('home').hidden=false;
- show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<details id="setup" hidden><summary>首次啟用管理員</summary><input name="setup" type="password" placeholder="一次性啟用碼" autocomplete="off"></details><button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">學生登入後，講義與練習題庫會鎖定至登出。學生可直接開始考試，需要時可自行修改密碼。忘記密碼請聯絡老師。</p></section></div>');
- $('form').elements.uid.oninput=e=>$('setup').hidden=e.target.value.trim()!=='admin';
+ show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末平時考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">學生登入後，講義與練習題庫會鎖定至登出。學生可直接開始考試，需要時可自行修改密碼。忘記密碼請聯絡老師。</p></section></div>');
  submitForm(async d=>{me=await api('login',d);broadcast('login');await dashboard()})
 }
 function accountBar(){
@@ -69,13 +68,12 @@ function accountBar(){
 }
 function bindBar(){click('pass',password);click('out',async()=>{await api('logout');broadcast('logout');login()})}
 function password(){
- show(accountBar()+'<section style="max-width:490px;margin:auto"><h2>'+(me.initial?'首次登入，請先變更密碼':'修改密碼')+'</h2><p>至少 8 個字元，最多 72 個 UTF-8 位元組。</p><form id="form">'+field('目前密碼','password','password','autocomplete="current-password"')+field('新密碼','new','password','autocomplete="new-password" minlength="8"')+field('再次輸入新密碼','again','password','autocomplete="new-password"')+'<div class="row"><button type=submit>儲存新密碼</button><button type=button class="soft" id="back">返回</button></div></form></section>');
- bindBar();$('back').hidden=me.initial;click('back',dashboard);
+ show(accountBar()+'<section style="max-width:490px;margin:auto"><h2>修改密碼</h2><p>至少 8 個字元，最多 72 個 UTF-8 位元組。</p><form id="form">'+field('目前密碼','password','password','autocomplete="current-password"')+field('新密碼','new','password','autocomplete="new-password" minlength="8"')+field('再次輸入新密碼','again','password','autocomplete="new-password"')+'<div class="row"><button type=submit>儲存新密碼</button><button type=button class="soft" id="back">返回</button></div></form></section>');
+ bindBar();click('back',dashboard);
  submitForm(async d=>{if(d.new!==d.again)throw Error('兩次密碼輸入不同');me=await api('password',{password:d.password,new:d.new});await dashboard()})
 }
 async function dashboard(){
  $('home').hidden=me.uid!=='admin';$('user').textContent=me.name+'　'+me.uid;
- if(me.initial)return password();
  show(accountBar()+'<section id="panel">讀取中…</section><div id="records"></div>');bindBar();
  if(me.uid==='admin')return classroom();
  $('panel').className='hero';

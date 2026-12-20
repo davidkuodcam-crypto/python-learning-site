@@ -51,7 +51,7 @@ class ExamIdentity(Credentials):
 
 @lru_cache
 def database():
-    require(all(os.getenv(k) for k in ('EXAM_FIREBASE_AUTH','EXAM_BACKEND_UID','EXAM_DEFAULT_HASH','EXAM_SETUP_HASH')),
+    require(all(os.getenv(k) for k in ('EXAM_FIREBASE_AUTH','EXAM_BACKEND_UID','EXAM_DEFAULT_HASH','EXAM_STUDENT_HASH')),
             '考試資料庫尚未連線，請先使用講義題庫練習。',503)
     creds=ExamIdentity()
     creds.refresh(None)
@@ -144,13 +144,12 @@ class Form(BaseModel):
     name: str = Field('',max_length=50)
     password: str = Field('',max_length=100)
     new: str = Field('',max_length=100)
-    setup: str = Field('',max_length=100)
     paper: str = Field('',max_length=64)
     answers: list[StrictInt] = Field(default_factory=list,max_length=50)
     exits: StrictInt = Field(0,ge=0,le=1000000)
 
 def public(u):
-    return {**{k:u[k] for k in ('uid','name','best','count','active')}, 'initial':u['uid']=='admin' and u['initial']}
+    return {**{k:u[k] for k in ('uid','name','best','count','active')}, 'initial':False}
 
 def summary(p):
     return {k:p[k] for k in ('paper','start','end','score','state','exits')}
@@ -255,8 +254,6 @@ def exam(f:Form, request:Request, response:Response):
             u=tx.get(ref).to_dict()
             require(u and now>=u['until'],'帳號或密碼不正確，連續錯誤請稍後再試',401)
             ok=matches(f.password,login_hash(u))
-            if uid=='admin' and u['initial']:
-                ok=ok and hmac.compare_digest(digest(f.setup),os.environ['EXAM_SETUP_HASH'])
             if not ok:
                 n=u['failures']+1
                 tx.update(ref,dict(failures=n%5,until=now+300 if n>=5 else 0))
@@ -280,7 +277,6 @@ def exam(f:Form, request:Request, response:Response):
             u['initial']=False
             tx.update(ref,dict(password=hashed(f.new),initial=False))
             return rotate(tx,u)
-        require(uid!='admin' or not u['initial'],'請先變更密碼',403)
         admin=uid=='admin'
         if action=='create':
             require(admin,'限管理員',403)
@@ -333,5 +329,5 @@ def exam(f:Form, request:Request, response:Response):
         tx.update(doc,change)
         return view({**p,**change}) if action!='save' else {'saved':True}
     result=atomic(db,transaction)
-    require(result is not None,'帳號、密碼或啟用碼錯誤，連續錯誤請稍後再試',401)
+    require(result is not None,'帳號或密碼錯誤，連續錯誤請稍後再試',401)
     return result
