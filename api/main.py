@@ -144,8 +144,16 @@ def verify_roster():
 @app.get('/api/main')
 def ready(response: Response):
     # No roster, secrets or student results are returned by this check.
-    initialize()
-    require(verify_roster(),'帳號核對未完成',503)
+    try:
+        initialize()
+        valid=verify_roster()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        import traceback
+        frames=[(Path(x.filename).name,x.name,x.lineno) for x in traceback.extract_tb(exc.__traceback__)]
+        return JSONResponse({'code':type(exc).__name__, 'cause':type(exc.__cause__).__name__, 'at':frames[-5:]},503)
+    require(valid,'帳號核對未完成',503)
     return {'ready':True,'questions':len(BANK)}
 
 @app.post('/api/main')
