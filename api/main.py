@@ -130,9 +130,18 @@ def ensure_test_student():
     def seed(tx):
         current=tx.get(ref)
         if current.exists:
-            return current.to_dict().get('practice') is True
+            u=current.to_dict()
+            if u.get('practice') is not True or u.get('uid')!='test':
+                return False
+            # One-time recovery for the original practice login. Keep all papers
+            # and respect any password chosen after this migration.
+            if not u.get('practiceLoginV2'):
+                tx.update(ref,dict(practiceLoginV2=True,initial=True,
+                                   password=os.environ['EXAM_STUDENT_HASH'],
+                                   failures=0,until=0,session='',expires=0))
+            return True
         user=account('test','測試學生')
-        user.update(practice=True)
+        user.update(practice=True,practiceLoginV2=True)
         tx.create(ref,user)
         return True
     require(atomic(db,seed),'測試帳號名稱已使用',409)
@@ -252,7 +261,9 @@ def exam(f:Form, request:Request, response:Response):
         if action=='login':
             require(bool(f.password),'請輸入密碼')
             u=tx.get(ref).to_dict()
-            require(u and now>=u['until'],'帳號或密碼不正確，連續錯誤請稍後再試',401)
+            require(u,'帳號或密碼不正確',401)
+            if now<u['until']:
+                raise HTTPException(429,f"登入暫時鎖定，請於 {u['until']-now} 秒後再試")
             ok=matches(f.password,login_hash(u))
             if not ok:
                 n=u['failures']+1
