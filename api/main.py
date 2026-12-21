@@ -76,16 +76,25 @@ class Changes:
         self.updates={}
         self.docs={}
         self.new={}
+        self.closures={}
     def get(self,ref):
         if ref.path not in self.docs:
             self.docs[ref.path]=ref.get()
         return self.docs[ref.path]
+    def close_paper(self,ref,now):
+        # The user version guards against simultaneous submission. Merge only
+        # the final status so autosaves do not delay closing the whole class.
+        self.closures[ref]=dict(state='closed',end=now)
+    def scan(self,collection):
+        for snapshot in collection.stream():
+            self.docs.setdefault(snapshot.reference.path,snapshot)
+            yield self.get(snapshot.reference)
     def create(self,ref,values):
         self.new[ref]=values
     def update(self,ref,values):
         self.updates.setdefault(ref,{}).update(values)
     def commit(self):
-        if not self.new and not self.updates:
+        if not self.new and not self.updates and not self.closures:
             return
         batch=self.db.batch()
         for ref,v in self.new.items():
@@ -93,6 +102,8 @@ class Changes:
         for ref,v in self.updates.items():
             prior=self.docs[ref.path].update_time
             batch.update(ref,v,option=self.db.write_option(last_update_time=prior))
+        for ref,v in self.closures.items():
+            batch.update(ref,v)
         batch.commit()
 
 def login_hash(u):
@@ -103,7 +114,7 @@ def login_hash(u):
 
 def account(uid, name):
     return dict(uid=uid, name=name, initial=True, password=os.environ['EXAM_DEFAULT_HASH' if uid=='admin' else 'EXAM_STUDENT_HASH'],
-                best=None, count=0, active='', failures=0, until=0, session='', expires=0)
+                best=None, count=0, scores=[], enabled=False, active='', failures=0, until=0, session='', expires=0)
 
 @lru_cache
 def initialize():
@@ -158,7 +169,7 @@ class Form(BaseModel):
     exits: StrictInt = Field(0,ge=0,le=1000000)
 
 def public(u):
-    return {**{k:u[k] for k in ('uid','name','best','count','active')}, 'initial':False}
+    return {**{k:u[k] for k in ('uid','name','best','count','active')}, 'initial':False,'enabled':u.get('enabled',False)}
 
 def summary(p):
     return {k:p[k] for k in ('paper','start','end','score','state','exits')}
@@ -248,7 +259,13 @@ def exam(f:Form, request:Request, response:Response):
         require(u and token and u['expires']>now and hmac.compare_digest(u['session'],digest(token)),
                 '登入已逾時，請重新登入',401)
         return u
+    def expire_legacy(tx,u):
+        if u.get('active') and 'enabled' not in u:
+            tx.close_paper(ref.collection('papers').document(u['active']),now)
+            tx.update(ref,dict(active='',enabled=False))
+            u.update(active='',enabled=False)
     def rotate(tx,u):
+        expire_legacy(tx,u)
         fresh=secrets.token_urlsafe(32)
         tx.update(ref,dict(session=digest(fresh),expires=now+TTL,failures=0,until=0))
         response.set_cookie('exam',uid+'.'+fresh,max_age=TTL,httponly=True,secure=True,samesite='strict',path='/api')
@@ -274,9 +291,10 @@ def exam(f:Form, request:Request, response:Response):
             return rotate(tx,u)
         u=session(tx)
         if action=='me':
+            expire_legacy(tx,u)
             return public(u)
         if action=='logout':
-            require(not u['active'],'請先交卷或放棄本次考試，才能登出',409)
+            require(not u['active'] or not u.get('enabled'),'請先交卷或放棄本次考試，才能登出',409)
             response.delete_cookie('exam_lock',path='/')
             tx.update(ref,dict(session='',expires=0))
             response.delete_cookie('exam',path='/api')
@@ -289,23 +307,50 @@ def exam(f:Form, request:Request, response:Response):
             tx.update(ref,dict(password=hashed(f.new),initial=False))
             return rotate(tx,u)
         admin=uid=='admin'
+        if action in ('open','close'):
+            require(admin,'限管理員',403)
+            enabled=action=='open'
+            # One atomic batch. Each save/submit also depends on its own user
+            # version, so a racing submission cannot commit after closure.
+            if enabled!=u.get('enabled',False):
+                tx.update(ref,{'enabled':enabled})
+                for snap in tx.scan(users):
+                    if snap.id=='admin':
+                        continue
+                    student=users.document(snap.id)
+                    row=snap.to_dict()
+                    if row['active']:
+                        current=student.collection('papers').document(row['active'])
+                        tx.close_paper(current,now)
+                    tx.update(student,dict(enabled=enabled,active=''))
+            return {'enabled':enabled}
         if action=='create':
             require(admin,'限管理員',403)
             require(re.fullmatch('[a-zA-Z0-9_-]{1,32}',f.uid) and f.uid.lower() not in ('admin','test') and f.name.strip(),'請填寫有效帳號與姓名')
             target=users.document(f.uid)
             require(not tx.get(target).exists,'帳號已存在',409)
-            tx.create(target,account(f.uid,f.name.strip()))
+            # Serialize account creation against class-wide toggles.
+            tx.update(ref,{'rosterVersion':secrets.token_hex(8)})
+            tx.create(target,{**account(f.uid,f.name.strip()),'enabled':u.get('enabled',False)})
             return {'created':True}
+        def scores(row):
+            if len(row.get('scores',[]))==row['count']:
+                return row.get('scores',[])
+            prior=users.document(row['uid']).collection('papers').select(['state','score','end']).stream()
+            completed=[d.to_dict() for d in prior if d.to_dict()['state']=='submitted']
+            return [d['score'] for d in sorted(completed,key=lambda d:d['end'])]
         if action=='class':
             require(admin,'限管理員',403)
             rows=[x.to_dict() for x in users.stream() if x.id!='admin']
-            return {'rows':[public(x) for x in rows if not x.get('practice')],
+            return {'enabled':u.get('enabled',False),'rows':[{**public(x),'scores':scores(x)} for x in rows if not x.get('practice')],
                     'practice':next((public(x) for x in rows if x.get('practice')),None)}
         if f.uid and f.uid!=uid:
             require(admin and re.fullmatch('[a-zA-Z0-9_-]{1,32}',f.uid),'無權查看',403)
         papers=users.document(f.uid or uid).collection('papers')
         if action=='history':
             return {'rows':[summary(x.to_dict()) for x in papers.order_by('start',direction='DESCENDING').stream()]}
+        if action in ('start','save','submit','abandon'):
+            require(not admin and u.get('enabled',False),'考試已關閉，未交卷的試卷不計分。',423)
         if action=='start':
             require(not admin,'請以學生身分應試',403)
             if u['active']:
@@ -335,7 +380,7 @@ def exam(f:Form, request:Request, response:Response):
             if action=='submit':
                 score=2*sum(i==k['correct'] for i,k in zip(f.answers,p['key']))
                 change['score']=score
-                update.update(best=max(score,u['best'] or 0),count=u['count']+1)
+                update.update(scores=scores(u)+[score],best=max(score,u['best'] or 0),count=u['count']+1)
             tx.update(ref,update)
         tx.update(doc,change)
         return view({**p,**change}) if action!='save' else {'saved':True}
