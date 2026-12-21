@@ -160,6 +160,7 @@ def ensure_test_student():
 
 class Form(BaseModel):
     action: str = Field(max_length=20)
+    drill: bool = False
     uid: str = Field('',max_length=32)
     name: str = Field('',max_length=50)
     password: str = Field('',max_length=100)
@@ -264,16 +265,24 @@ def exam(f:Form, request:Request, response:Response):
             tx.close_paper(ref.collection('papers').document(u['active']),now)
             tx.update(ref,dict(active='',enabled=False))
             u.update(active='',enabled=False)
+    def own_profile(u):
+        data=public(u)
+        if uid!='admin':
+            data['drill']={k:u.get('drill',{}).get(k,v) for k,v in
+                           dict(active='',count=0,best=None,total=0).items()}
+            if data['enabled']:
+                response.set_cookie('exam_lock','1',max_age=TTL,secure=True,samesite='lax',path='/')
+            else:
+                response.delete_cookie('exam_lock',path='/')
+        return data
     def rotate(tx,u):
         expire_legacy(tx,u)
         fresh=secrets.token_urlsafe(32)
         tx.update(ref,dict(session=digest(fresh),expires=now+TTL,failures=0,until=0))
         response.set_cookie('exam',uid+'.'+fresh,max_age=TTL,httponly=True,secure=True,samesite='strict',path='/api')
-        if uid!='admin':
-            response.set_cookie('exam_lock','1',max_age=TTL,secure=True,samesite='lax',path='/')
-        else:
+        if uid=='admin':
             response.delete_cookie('exam_lock',path='/')
-        return public(u)
+        return own_profile(u)
     def transaction(tx):
         if action=='login':
             require(bool(f.password),'請輸入密碼')
@@ -292,7 +301,7 @@ def exam(f:Form, request:Request, response:Response):
         u=session(tx)
         if action=='me':
             expire_legacy(tx,u)
-            return public(u)
+            return own_profile(u)
         if action=='logout':
             require(not u['active'] or not u.get('enabled'),'請先交卷或放棄本次考試，才能登出',409)
             response.delete_cookie('exam_lock',path='/')
@@ -337,7 +346,7 @@ def exam(f:Form, request:Request, response:Response):
             if len(row.get('scores',[]))==row['count']:
                 return row.get('scores',[])
             prior=users.document(row['uid']).collection('papers').select(['state','score','end']).stream()
-            completed=[d.to_dict() for d in prior if d.to_dict()['state']=='submitted']
+            completed=[d.to_dict() for d in prior if not d.id.startswith('drill_') and d.to_dict()['state']=='submitted']
             return [d['score'] for d in sorted(completed,key=lambda d:d['end'])]
         if action=='class':
             require(admin,'限管理員',403)
@@ -347,31 +356,53 @@ def exam(f:Form, request:Request, response:Response):
         if f.uid and f.uid!=uid:
             require(admin and re.fullmatch('[a-zA-Z0-9_-]{1,32}',f.uid),'無權查看',403)
         papers=users.document(f.uid or uid).collection('papers')
+        # Legacy formal papers have a 'start' field and a bare digest ID.
+        # Practice uses a separate ID namespace and a distinct ordering field.
+        drill=f.drill
+        if drill:
+            require(not admin and (not f.uid or f.uid==uid),'僅限學生本人查看練習',403)
+            require(not u.get('enabled',False),'正式考試期間暫停練習',423)
+        prefix='drill_' if drill else ''
+        progress=u.get('drill',{}) if drill else u
+        active=progress.get('active','')
+        def read_paper(snapshot):
+            data=snapshot.to_dict()
+            require(data and bool(data.get('drill'))==drill,'找不到試卷',404)
+            if drill:
+                data['start']=data['drillStart']
+            return data
+        def put_progress(values):
+            tx.update(ref,{'drill':{**progress,**values}} if drill else values)
         if action=='history':
-            return {'rows':[summary(x.to_dict()) for x in papers.order_by('start',direction='DESCENDING').stream()]}
-        if action in ('start','save','submit','abandon'):
+            field='drillStart' if drill else 'start'
+            stream=papers.order_by(field,direction='DESCENDING').stream()
+            return {'rows':[summary(read_paper(x)) for x in stream if x.id.startswith('drill_')==drill]}
+        if action in ('start','save','submit','abandon') and not drill:
             require(not admin and u.get('enabled',False),'考試已關閉，未交卷的試卷不計分。',423)
         if action=='start':
             require(not admin,'請以學生身分應試',403)
-            if u['active']:
-                return view(tx.get(papers.document(u['active'])).to_dict())
+            if active:
+                return view(read_paper(tx.get(papers.document(prefix+active))))
             for _ in range(10):
                 p=generate()
-                doc=papers.document(p['paper'])
+                doc=papers.document(prefix+p['paper'])
                 if not tx.get(doc).exists:
-                    tx.create(doc,p)
-                    tx.update(ref,{'active':p['paper']})
+                    stored=p.copy()
+                    if drill:
+                        stored['drill']=True
+                        stored['drillStart']=stored.pop('start')
+                    tx.create(doc,stored)
+                    put_progress({'active':p['paper']})
                     return view(p)
             raise HTTPException(409,'請重新抽題')
         require(re.fullmatch('[a-f0-9]{64}',f.paper),'無效試卷')
-        doc=papers.document(f.paper)
-        p=tx.get(doc).to_dict()
-        require(p,'找不到試卷',404)
+        doc=papers.document(prefix+f.paper)
+        p=read_paper(tx.get(doc))
         if action=='review':
-            require(admin or not u['active'],'作答中不可查閱歷史答案',409)
+            require(admin or not u.get('enabled'),'正式考試期間不可查閱歷史答案',403)
             require(admin or p['state']!='active','請繼續作答',409)
             return view(p)
-        require(not admin and u['active']==f.paper and p['state']=='active','此試卷已結束，無法重交',409)
+        require(not admin and active==f.paper and p['state']=='active','此試卷已結束，無法重交',409)
         require(action in ('save','submit','abandon') and len(f.answers)==50 and all(-1<=i<=3 for i in f.answers),'作答格式錯誤')
         change=dict(answers=f.answers,exits=max(p['exits'],f.exits))
         if action!='save':
@@ -380,8 +411,12 @@ def exam(f:Form, request:Request, response:Response):
             if action=='submit':
                 score=2*sum(i==k['correct'] for i,k in zip(f.answers,p['key']))
                 change['score']=score
-                update.update(scores=scores(u)+[score],best=max(score,u['best'] or 0),count=u['count']+1)
-            tx.update(ref,update)
+                update.update(best=max(score,progress.get('best') or 0),count=progress.get('count',0)+1)
+                if drill:
+                    update['total']=progress.get('total',0)+score
+                else:
+                    update['scores']=scores(u)+[score]
+            put_progress(update)
         tx.update(doc,change)
         return view({**p,**change}) if action!='save' else {'saved':True}
     result=atomic(db,transaction)

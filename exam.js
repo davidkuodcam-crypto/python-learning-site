@@ -60,7 +60,7 @@ const field=(label,name,type='text',extra='')=>'<label>'+label+'<input required 
 function submitForm(fn){$('form').onsubmit=run(async e=>{let form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;try{await fn(Object.fromEntries(new FormData(form)))}finally{b.disabled=false}})}
 function login(){
  me=null;document.cookie='exam_lock=;Max-Age=0;Path=/;Secure';$('user').textContent='';$('home').hidden=false;
- show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末平時考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">學生登入後，講義與練習題庫會鎖定至登出。學生可直接開始考試，需要時可自行修改密碼。忘記密碼請聯絡老師。</p></section></div>');
+ show('<div class="gate"><div class="intro"><small>PYTHON 3　 /　 FINAL EXAM</small><h1>Python 期末平時考</h1><p>AI 思維與程式設計　・　115 學年度第 1 學期</p><div class="grid"><div><b>50</b>隨機題目</div><div><b>2</b>每題分數</div><div><b>100</b>滿分</div></div><p class="muted">每次從 200 題中隨機抽題。交卷後立即查看解析，可再抽新卷，採計最高分。</p></div><section><h2>考試登入</h2><form id="form">'+field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32"')+field('密碼','password','password','autocomplete="current-password"')+'<button type=submit class="wide">登入 →</button></form><p class="muted" style="margin:16px 0 0">平時可自由練習。老師開啟正式考試後，將暫停練習並鎖定講義。忘記密碼請聯絡老師。</p></section></div>');
  submitForm(async d=>{me=await api('login',d);broadcast('login');await dashboard()})
 }
 function accountBar(){
@@ -74,34 +74,38 @@ function password(){
  submitForm(async d=>{if(d.new!==d.again)throw Error('兩次密碼輸入不同');me=await api('password',{password:d.password,new:d.new});await dashboard()})
 }
 async function dashboard(){
- $('home').hidden=me.uid!=='admin';$('user').textContent=me.name+'　'+me.uid;
+ $('home').hidden=me.uid!=='admin'&&me.enabled;$('user').textContent=me.name+'　'+me.uid;
  show(accountBar()+'<section id="panel">讀取中…</section><div id="records"></div>');bindBar();
  if(me.uid==='admin')return classroom();
- $('panel').className='hero';
- if(me.uid==='test')$('panel').insertAdjacentHTML('beforebegin','<p class="note">學生測試帳號・試卷會保留，成績不列入全班統計。</p>');
- $('panel').innerHTML='<small>MY EXAM　 /　 個人成績</small><h1>最高分　'+(me.best??'尚未交卷')+'</h1><p>已交卷 '+me.count+' 次　・　不限次數，保留最高分</p><p>每卷 50 題，不重複抽取同一組題目。考試時請留在本視窗，切換視窗會留下紀錄。</p><button class="gold" id="start">'+(me.active?'繼續未完成試卷':'隨機出題 →')+'</button>';
- $('start').insertAdjacentHTML('beforebegin','<p id="notice" role="status"></p>');
+ const d=me.drill;
+ $('panel').outerHTML='<div id="panel" class="modes"><section class="study"><small>平時練習　／　僅自己可見</small><h2>練習最高分　'+(d.best??'—')+'</h2><p>已練習 '+d.count+' 次　・　平均 '+(d.count?(d.total/d.count).toFixed(1):'—')+' 分</p><p>'+(me.enabled?'正式考試期間暫停練習與查閱紀錄。':'每卷 50 題，可查閱講義，不列入正式成績。')+'</p><div class="row"><button id="drill">'+(d.active?'繼續練習':'開始隨機練習')+'</button><button class="soft" id="drillList">練習紀錄</button></div></section><section class="hero"><small>正式考試　／　'+(me.enabled?'已開放':'已關閉')+'</small><h2>正式最高分　'+(me.best??'—')+'</h2><p>已交卷 '+me.count+' 次　・　採計最高分</p><p>'+(me.enabled?'請留在考試視窗，並在老師關閉前交卷。':'老師開啟後才能作答。')+'</p><div class="row"><button class="gold" id="start">'+(me.active?'繼續正式考試':'開始正式考試')+'</button><button class="soft" id="formalList">正式紀錄</button></div></section></div>';
+ if(me.uid==='test')$('panel').insertAdjacentHTML('beforebegin','<p class="note">學生測試帳號・不列入全班統計。</p>');
+ $('panel').insertAdjacentHTML('afterend','<button class="soft" id="refreshGate">更新考試狀態</button>');
+ click('refreshGate',refreshGate);
+ $('drill').disabled=$('drillList').disabled=$('formalList').disabled=me.enabled;
  $('start').disabled=!me.enabled;
- if(!me.enabled){
-  $('notice').textContent='考試尚未開放或已結束。老師開啟後即可抽題。';
-  $('start').textContent='考試已關閉';
-  $('start').insertAdjacentHTML('afterend',' <button class="soft" id="refreshGate">更新考試狀態</button>');
-  click('refreshGate',refreshGate)
+ click('drillList',()=>historyList(me,true));click('formalList',()=>historyList(me));
+ async function begin(drill){
+  const progress=drill?me.drill:me;
+  paper={...await api('start',{drill}),drill};
+  if(!progress.active)broadcast('start');
+  progress.active=paper.paper;pos=Math.max(0,paper.answers.indexOf(-1));
+  $('home').hidden=!drill;draw();if(document.hidden)away()
  }
- click('start',async()=>{paper=await api('start');if(!me.active)broadcast('start');me.active=paper.paper;pos=Math.max(0,paper.answers.indexOf(-1));$('home').hidden=true;draw();if(document.hidden)away()});
- if(me.enabled&&me.active){$('out').hidden=true;$('records').textContent='請繼續原試卷。交卷或放棄後才能登出及查看歷次答案。'}else if(!paper)await historyList(me)
+ click('start',()=>begin(false));click('drill',()=>begin(true));
+ if(me.enabled&&me.active){$('out').hidden=true;$('records').textContent='請繼續原試卷。交卷或放棄後才能登出。'}
 }
 let checking=false;
 async function refreshGate(){
- if(checking||!me||me.uid==='admin'||ending||(!paper&&!$('start')))return;
+ if(checking||!me||me.uid==='admin'||ending||(!paper&&!$('start')&&!$('bottom')))return;
  checking=true;
  const previous=me,current=paper;
  try{
   const next=await api('me');
   if(previous!==me||current!==paper||ending)return;
-  if(next.enabled!==me.enabled||next.active!==me.active){
+  if(next.enabled!==me.enabled||next.active!==me.active||next.drill.active!==me.drill.active){
    stop();me=next;await dashboard();
-   if(current)error('本次試卷已結束，請查看試卷紀錄。')
+   broadcast('mode');if(current)error(current.drill?'練習已暫停，正式考試結束後可繼續。':'本次試卷已結束。')
   }
  }finally{checking=false}
 }
@@ -113,8 +117,8 @@ async function classroom(){
  rows.sort((a,b)=>a.uid.localeCompare(b.uid,'zh-TW',{numeric:true}));
  const active=rows.filter(u=>u.active).length, attempts=Math.max(1,...rows.map(u=>u.scores.length));
  const columns=Array.from({length:attempts},(_,i)=>'第 '+(i+1)+' 次');
- $('panel').innerHTML='<small>CLASS REPORT　 /　 全班成績</small><div class="row"><h1>全班成績清冊</h1><button id="reload" class="soft">更新成績</button></div><p>共 '+rows.length+' 人　已交卷 '+done.length+' 人　未交卷 '+(rows.length-done.length)+' 人</p><details><summary>＋ 新增學生帳號</summary><form id="form">'+field('學號或帳號','uid','text','maxlength="32" pattern="[A-Za-z0-9_\\-]+"')+field('姓名','name','text','maxlength="50"')+'<p>使用班級預設密碼，登入後可自行修改。</p><button type=submit>建立帳號</button></form></details><input placeholder="搜尋姓名或學號" aria-label="搜尋姓名或學號" id="search"><div id="roster"></div>';
- $('panel').insertAdjacentHTML('afterbegin','<div class="row control"><div><small>考試控制</small><h2>'+(enabled?'已開放考試':'考試已關閉')+'</h2><span>'+(enabled?'作答中 '+active+' 人，關閉前請提醒學生交卷。':'開啟後，學生才能隨機出題與交卷。')+'</span></div><button id="toggle" class="'+(enabled?'danger':'gold')+'">'+(enabled?'關閉考試':'開啟考試')+'</button></div>');
+ $('panel').innerHTML='<small>CLASS REPORT　 /　 正式成績</small><div class="row"><h1>正式考試成績清冊</h1><button id="reload" class="soft">更新成績</button></div><p>共 '+rows.length+' 人　已交卷 '+done.length+' 人　未交卷 '+(rows.length-done.length)+' 人</p><details><summary>＋ 新增學生帳號</summary><form id="form">'+field('學號或帳號','uid','text','maxlength="32" pattern="[A-Za-z0-9_\\-]+"')+field('姓名','name','text','maxlength="50"')+'<p>使用班級預設密碼，登入後可自行修改。</p><button type=submit>建立帳號</button></form></details><input placeholder="搜尋姓名或學號" aria-label="搜尋姓名或學號" id="search"><div id="roster"></div>';
+ $('panel').insertAdjacentHTML('afterbegin','<div class="row control"><div><small>考試控制</small><h2>'+(enabled?'已開放考試':'考試已關閉')+'</h2><span>'+(enabled?'作答中 '+active+' 人，關閉前請提醒學生交卷。':'開啟後，學生只能進行正式考試。')+'</span></div><button id="toggle" class="'+(enabled?'danger':'gold')+'">'+(enabled?'關閉正式考試':'開啟正式考試')+'</button></div>');
  click('toggle',async()=>{
   if(enabled){
    const latest=await api('class');
@@ -124,7 +128,7 @@ async function classroom(){
  });
  $('roster').insertAdjacentHTML('beforebegin','<p class="muted">依每人交卷順序列分，未交卷以「—」表示。點選學號與姓名可查看每份試卷。</p>');
  if(practice){
-  $('panel').insertAdjacentHTML('beforeend','<div class="note row"><span>測試學生（test）・不列入全班統計</span><button type="button" class="soft" id="practice">查看測試試卷</button></div>');
+  $('panel').insertAdjacentHTML('beforeend','<div class="note row"><span>測試學生（test）・不列入全班統計</span><button type="button" class="soft" id="practice">查看正式試卷</button></div>');
   click('practice',()=>historyList(practice))
  }
  click('reload',dashboard);submitForm(async d=>{await api('create',d);await dashboard();$('search').value=d.uid;$('search').oninput()});
@@ -133,12 +137,12 @@ async function classroom(){
  shown.forEach((u,i)=>click('r'+i,()=>historyList(u)))};
  $('search').oninput()
 }
-async function historyList(u){
- const {rows}=await api('history',{uid:u.uid});
+async function historyList(u,drill=false){
+ const {rows}=await api('history',{uid:u.uid,drill});
  if(!$('records'))return;
- $('records').innerHTML='<section><h2>'+esc(u.name)+' 的試卷紀錄</h2>'+(rows.length?table(['開始時間（臺灣）','狀態','得分','離開次數','結果'],rows.map((p,i)=>'<tr><td>'+new Date(p.start*1000).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+'</td><td>'+({submitted:'已交卷',active:'作答中',abandoned:'已放棄',closed:'老師關閉・不計分'})[p.state]+'</td><td>'+(p.score??'—')+'</td><td>'+p.exits+'</td><td><button id="h'+i+'">查看</button></td></tr>')):'尚無試卷紀錄。')+'</section>';
- rows.forEach((p,i)=>click('h'+i,async()=>{if(p.state==='active'&&me.uid!=='admin')return $('start').click();review(await api('review',{uid:u.uid,paper:p.paper}),u)}));
- if(me.uid==='admin')$('records').scrollIntoView()
+ $('records').innerHTML='<section><h2>'+esc(u.name)+(drill?' 的平時練習':' 的正式考試')+'紀錄</h2>'+(rows.length?table(['開始時間（臺灣）','狀態','得分','離開次數','結果'],rows.map((p,i)=>'<tr><td>'+new Date(p.start*1000).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+'</td><td>'+({submitted:'已交卷',active:'作答中',abandoned:'已放棄',closed:'老師關閉・不計分'})[p.state]+'</td><td>'+(p.score??'—')+'</td><td>'+p.exits+'</td><td><button id="h'+i+'">查看</button></td></tr>')):'尚無試卷紀錄。')+'</section>';
+ rows.forEach((p,i)=>click('h'+i,async()=>{if(p.state==='active'&&me.uid!=='admin')return $(drill?'drill':'start').click();review(await api('review',{uid:u.uid,paper:p.paper,drill}),u,drill)}));
+ $('records').scrollIntoView()
 }
 function question(q,i,a,k){
  let [title,...code]=q.title.split('\n');
@@ -147,19 +151,20 @@ function question(q,i,a,k){
 }
 function draw(){
  const n=paper.answers.filter(x=>x>=0).length;
- show('<div class="row"><b>已答 '+n+' / 50　・　剩餘 '+(50-n)+' 題</b><span id="saved" class="muted"></span><button id="end">交卷</button></div><progress value="'+n+'" max="50"></progress><article>'+question(paper.questions[pos],pos,paper.answers[pos])+'<div class="row"><button id="prev" class="soft">← 上一題</button><button id="next">'+(pos===49?'確認交卷':'下一題 →')+'</button></div></article><section><h2>答題卡</h2><div class="map">'+paper.answers.map((a,i)=>'<button class="'+(a<0?'soft ':'')+(pos===i?' here':'')+'" id="q'+i+'">'+(i+1)+'</button>').join('')+'</div></section>');
+ show('<div class="row"><b>'+(paper.drill?'平時練習 · 不計分':'正式考試')+'</b>'+(paper.drill?'<button id="pause" class="soft">暫停練習</button>':'')+'<b>已答 '+n+' / 50　・　剩餘 '+(50-n)+' 題</b><span id="saved" class="muted"></span><button id="end">交卷</button></div><progress value="'+n+'" max="50"></progress><article>'+question(paper.questions[pos],pos,paper.answers[pos])+'<div class="row"><button id="prev" class="soft">← 上一題</button><button id="next">'+(pos===49?'確認交卷':'下一題 →')+'</button></div></article><section><h2>答題卡</h2><div class="map">'+paper.answers.map((a,i)=>'<button class="'+(a<0?'soft ':'')+(pos===i?' here':'')+'" id="q'+i+'">'+(i+1)+'</button>').join('')+'</div></section>');
+ if(paper.drill)click('pause',async()=>{clearTimeout(timer);await saving;await api('save',payload());stop();await dashboard()});
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ending)return;paper.answers[pos]=+b.dataset.j;draw();$('saved').textContent='等待儲存…';clearTimeout(timer);timer=setTimeout(save,1400)});
  paper.answers.forEach((_,i)=>click('q'+i,()=>{pos=i;draw()}));
  $('prev').disabled=!pos;click('prev',()=>{pos--;draw()});click('next',()=>{if(pos===49)return finish();pos++;draw()});click('end',()=>finish())
 }
-function payload(){return {paper:paper.paper,answers:[...paper.answers],exits:paper.exits}}
+function payload(){return {drill:paper.drill,paper:paper.paper,answers:[...paper.answers],exits:paper.exits}}
 function save(){
  if(!paper||ending)return;
  const data=payload();
  saving=saving.then(()=>api('save',data,true)).then(()=>{if($('saved')&&paper&&String(paper.answers)===String(data.answers))$('saved').textContent='已自動儲存'}).catch(()=>error('暫存失敗，請確認網路並留在此頁。'))
 }
 function stop(){
- clearTimeout(timer);paper=null;ending=false;$('leave').close();document.body.classList.remove('lock');$('home').hidden=me?.uid!=='admin'
+ clearTimeout(timer);paper=null;ending=false;$('leave').close();document.body.classList.remove('lock');$('home').hidden=me?.uid!=='admin'&&me?.enabled
 }
 async function finish(drop=false){
  if(!paper||ending)return;
@@ -169,22 +174,22 @@ async function finish(drop=false){
  if(!drop&&!confirm((blank?'尚有 '+blank+' 題未答，未答不計分。':'已完成 50 題。')+'確定交卷？交卷後不能重答。'))return;
  clearTimeout(timer);app.inert=true;await saving;
  const p=await api(drop?'abandon':'submit',payload());
- stop();broadcast('end');me.active='';
+ const drill=paper.drill,progress=drill?me.drill:me;stop();broadcast('end');progress.active='';
  if(drop)return await dashboard();
- me.best=Math.max(me.best??0,p.score);me.count++;review(p,me)
+ progress.best=Math.max(progress.best??0,p.score);progress.count++;if(drill)progress.total+=p.score;review(p,me,drill)
  }catch(e){$('leave').close();document.body.classList.remove('lock');throw e}
  finally{ending=false;app.inert=false}
 }
 function away(){
- if(!paper||ending||$('leave').open)return;
+ if(!paper||paper.drill||ending||$('leave').open)return;
  paper.exits++;document.body.classList.add('lock');$('leave').showModal();clearTimeout(timer);save()
 }
 $('leave').oncancel=e=>e.preventDefault();
 click('stay',()=>{$('leave').close();document.body.classList.remove('lock')});click('quit',()=>finish(true));
 window.addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
 window.addEventListener('beforeunload',e=>{if(paper&&!ending){e.preventDefault();e.returnValue=true}});
-function review(p,u){
- show('<section class="hero"><small>'+esc(u.name)+'　 /　 '+esc(u.uid)+'</small><h1>'+(p.score==null?(p.state==='active'?'作答中':p.state==='closed'?'老師關閉・不計分':'已放棄'):p.score+' 分　・　答對 '+p.score/2+' / 50 題')+'</h1><p>離開視窗 '+p.exits+' 次　・　試卷 '+p.paper.slice(0,8)+'</p><button class="gold" id="back">返回'+(me.uid==='admin'?'成績管理':'考試首頁')+'</button></section>'+
+function review(p,u,drill=false){
+ show('<section class="hero"><small>'+(drill?'平時練習':'正式考試')+'　·　'+esc(u.name)+'　 /　 '+esc(u.uid)+'</small><h1>'+(p.score==null?(p.state==='active'?'作答中':p.state==='closed'?'老師關閉・不計分':'已放棄'):p.score+' 分　・　答對 '+p.score/2+' / 50 題')+'</h1><p>離開視窗 '+p.exits+' 次　・　試卷 '+p.paper.slice(0,8)+'</p><button class="gold" id="back">返回'+(me.uid==='admin'?'成績管理':'考試首頁')+'</button></section>'+
  p.questions.map((q,i)=>{let k=p.key?.[i],a=p.answers[i];return '<article>'+question(q,i,a,k)+'<div class="note"><b>作答 '+(letter[a]??'未答')+(k?'　正解 '+letter[k.correct]+'　'+(a===k.correct?'✓ 2 分':'0 分'):'')+'</b>'+(k?'<p>'+esc(k.why)+'</p>':'')+'</div></article>'}).join('')+'<button id="bottom">返回</button>');
  click('back',async()=>{await dashboard();if(me.uid==='admin')await historyList(u)});click('bottom',()=>$('back').click())
 }
