@@ -77,9 +77,9 @@ class Changes:
         self.docs={}
         self.new={}
         self.closures={}
-    def get(self,ref):
+    def get(self,ref,field_paths=None):
         if ref.path not in self.docs:
-            self.docs[ref.path]=ref.get()
+            self.docs[ref.path]=ref.get(field_paths=field_paths) if field_paths else ref.get()
         return self.docs[ref.path]
     def close_paper(self,ref,now):
         # The user version guards against simultaneous submission. Merge only
@@ -375,7 +375,9 @@ def exam(f:Form, request:Request, response:Response):
             tx.update(ref,{'drill':{**progress,**values}} if drill else values)
         if action=='history':
             field='drillStart' if drill else 'start'
-            stream=papers.order_by(field,direction='DESCENDING').stream()
+            # The list only renders a summary. Review still loads the full paper.
+            fields=['paper',field,'end','score','state','exits','drill']
+            stream=papers.select(fields).order_by(field,direction='DESCENDING').stream()
             return {'rows':[summary(read_paper(x)) for x in stream if x.id.startswith('drill_')==drill]}
         if action in ('start','save','submit','abandon') and not drill:
             require(not admin and u.get('enabled',False),'考試已關閉，未交卷的試卷不計分。',423)
@@ -397,7 +399,10 @@ def exam(f:Form, request:Request, response:Response):
             raise HTTPException(409,'請重新抽題')
         require(re.fullmatch('[a-f0-9]{64}',f.paper),'無效試卷')
         doc=papers.document(prefix+f.paper)
-        p=read_paper(tx.get(doc))
+        # Autosave validates the paper and uses the same snapshot update_time
+        # for the write precondition, without fetching questions or answer keys.
+        fields=['state','exits','drill','drillStart'] if action=='save' else None
+        p=read_paper(tx.get(doc,field_paths=fields))
         if action=='review':
             require(admin or not u.get('enabled'),'正式考試期間不可查閱歷史答案',403)
             require(admin or p['state']!='active','請繼續作答',409)
